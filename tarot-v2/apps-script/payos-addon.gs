@@ -82,6 +82,119 @@ function hubSanitizeReadings_(list) {
   var unpinned = arr.filter(function (r) { return r && !r.pinned; }).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); }).slice(0, 3);
   return pinned.concat(unpinned).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
 }
+var HUB_SAMPLE_POSTS = [
+  {
+    id: 'post_sample_rot',
+    authorUsername: 'linhchi_sample',
+    authorName: 'Linh Chi',
+    authorTier: 'vip',
+    title: 'Chia sẻ trải bài Tình cảm cùng Rót (bộ 3 lá Dòng thời gian)',
+    question: 'Người ấy còn suy nghĩ về mối quan hệ này hay đã thật sự buông?',
+    spreadName: 'Dòng thời gian',
+    vibe: 'rot',
+    shareMode: 'all',
+    cards: [
+      { id: 'c_2c', name: 'Two of Cups', viName: 'Hai Ly', slotTitle: 'Quá Khứ', reversed: false },
+      { id: 'c_09', name: 'The Hermit', viName: 'Ẩn Sĩ', slotTitle: 'Hiện Tại', reversed: true },
+      { id: 'c_6c', name: 'Six of Cups', viName: 'Sáu Ly', slotTitle: 'Tương Lai', reversed: false }
+    ],
+    readingResult: 'Chào Linh Chi, Rót nghe bạn nè. Ba lá lần này nối từ Hai Ly ở Quá Khứ sang Ẩn Sĩ ngược ở Hiện Tại và khép ở Sáu Ly phía Tương Lai.\n\nHai Ly ở Quá Khứ cho thấy trước đây cả hai từng có sự đồng điệu thật sự chứ không phải thoáng qua. Đến Hiện Tại, Ẩn Sĩ ngược lại gợi cảm giác người kia đang tự thu mình hoặc lảng tránh đối thoại trực diện thay vì dứt khoát nói rõ. Còn Sáu Ly ở Tương Lai nghiêng về những kỷ niệm cũ vẫn còn vương lại khiến hai bên thỉnh thoảng nhớ về nhau.\n\nGóc nhìn chung\nNối cả Hai Ly, Ẩn Sĩ ngược và Sáu Ly, Rót thấy kết nối cũ vẫn còn dư âm, nhưng sự im lặng hiện tại khiến mọi thứ chững lại ở lưng chừng.',
+    predictionText: 'Rót đoán rằng trong một dịp nhắc lại kỷ niệm chung sắp tới, một trong hai bạn sẽ chủ động nhắn hỏi thăm nhẹ nhàng, nối đúng nhịp từ Hai Ly qua Ẩn Sĩ ngược tới Sáu Ly.',
+    likes: ['duvansi', 'dusi'],
+    comments: [{ id: 'cmt_s1', authorUsername: 'thaoan_sample', authorName: 'Thảo An', authorTier: 'normal', text: 'Đọc đoạn nối 3 lá thấy nhẹ lòng hẳn, đúng tâm lý đang chờ tin nhắn luôn.', createdAt: '2026-11-28T14:20:00.000Z' }],
+    createdAt: '2026-11-28T10:15:00.000Z'
+  },
+  {
+    id: 'post_sample_tot',
+    authorUsername: 'minhkhoa_sample',
+    authorName: 'Minh Khoa',
+    authorTier: 'king',
+    title: 'Nhờ quân sư Tót soi hướng chuyển việc cuối năm (Gỡ rối 4 lá)',
+    question: 'Mình có nên rời công việc ổn định hiện tại để sang startup mới không?',
+    spreadName: 'Gỡ rối',
+    vibe: 'tot',
+    shareMode: 'all',
+    cards: [
+      { id: 'c_4p', name: 'Four of Pentacles', viName: 'Bốn Xu', slotTitle: 'Vấn Đề', reversed: false },
+      { id: 'c_8s', name: 'Eight of Swords', viName: 'Tám Kiếm', slotTitle: 'Trở Ngại', reversed: false },
+      { id: 'c_3w', name: 'Three of Wands', viName: 'Ba Gậy', slotTitle: 'Lời Khuyên', reversed: false },
+      { id: 'c_ac', name: 'Ace of Wands', viName: 'Một Gậy', slotTitle: 'Kết Quả', reversed: false }
+    ],
+    readingResult: 'Chào Minh Khoa, Tót nhìn thẳng vào bàn cờ nghề nghiệp của bạn nhé.\n\nGóc nhìn chung\nBốn Xu cho thấy bạn đang giữ vùng an toàn khá chặt, còn Tám Kiếm chỉ ra nỗi lo tự giới hạn mình. Ba Gậy và Một Gậy cho thấy cơ hội mở rộng rất sáng nếu chuẩn bị xong quỹ dự phòng 3 tháng.',
+    predictionText: 'Tót đoán rằng bạn sẽ đàm phán thêm một vòng về lộ trình thưởng và vai trò ở startup trước khi nộp đơn nghỉ, đúng mạch Bốn Xu - Tám Kiếm chuyển sang Ba Gậy và Một Gậy.',
+    likes: ['duvansi'],
+    comments: [],
+    createdAt: '2026-11-29T08:40:00.000Z'
+  },
+  {
+    id: 'post_sample_bot',
+    authorUsername: 'thaoan_sample',
+    authorName: 'Thảo An',
+    authorTier: 'normal',
+    title: 'Một buổi tối chậm lại cùng Bót (Cân bằng Thân - Tâm - Trí)',
+    question: 'Dạo này mình dễ kiệt sức và mất động lực, nên ưu tiên điều gì trước?',
+    spreadName: 'Cân bằng',
+    vibe: 'bot',
+    shareMode: 'all',
+    cards: [
+      { id: 'c_14', name: 'Temperance', viName: 'Chừng Mực', slotTitle: 'Thân', reversed: false },
+      { id: 'c_4s', name: 'Four of Swords', viName: 'Bốn Kiếm', slotTitle: 'Tâm', reversed: false },
+      { id: 'c_qw', name: 'Queen of Wands', viName: 'Hoàng Hậu Gậy', slotTitle: 'Trí', reversed: true }
+    ],
+    readingResult: 'Bót ngồi đây với Thảo An nè. Chừng Mực ở Thân và Bốn Kiếm ở Tâm đều nhắn cùng một điều: cơ thể và cảm xúc đang cần một quãng nghỉ thật sự trước khi Hoàng Hậu Gậy ngược lấy lại lửa tự tin trong suy nghĩ.',
+    predictionText: 'Bót đoán rằng cuối tuần này bạn sẽ chủ động tắt thông báo công việc trọn một ngày để nghỉ ngơi, nối đúng mạch Chừng Mực, Bốn Kiếm và Hoàng Hậu Gậy ngược.',
+    likes: ['dusi'],
+    comments: [],
+    createdAt: '2026-11-30T19:10:00.000Z'
+  },
+  {
+    id: 'post_sample_zot',
+    authorUsername: 'huyhoang_sample',
+    authorName: 'Huy Hoàng',
+    authorTier: 'vip',
+    title: 'Zót nói thẳng về kế hoạch hùn vốn (Một lá)',
+    question: 'Có nên rót vốn chung với người quen trong tháng này không?',
+    spreadName: 'Một lá',
+    vibe: 'zot',
+    shareMode: 'all',
+    cards: [{ id: 'c_7p', name: 'Seven of Pentacles', viName: 'Bảy Xu', slotTitle: 'Thông Điệp', reversed: true }],
+    readingResult: 'Zót nói thẳng luôn: Bảy Xu ngược báo hiệu kỳ vọng sinh lời nhanh đang lệch với thực tế triển khai. Nếu chưa có bảng chia rủi ro rõ bằng văn bản, đừng xuống tiền theo nể nang quen biết.',
+    predictionText: 'Zót đoán rằng khi bạn hỏi thẳng số liệu thu chi 6 tháng gần nhất, bên kia sẽ ngập ngừng chưa chốt ngay đúng như Bảy Xu ngược cảnh báo.',
+    likes: ['duvansi'],
+    comments: [],
+    createdAt: '2026-12-01T11:05:00.000Z'
+  },
+  {
+    id: 'post_sample_rost',
+    authorUsername: 'alex_sample',
+    authorName: 'Alex Nguyen',
+    authorTier: 'normal',
+    title: 'Career & Relocation Reading with Rost (Time Spread)',
+    question: 'Should I accept the remote transfer offer next quarter?',
+    spreadName: 'Dòng thời gian',
+    vibe: 'rost',
+    shareMode: 'all',
+    cards: [
+      { id: 'c_6s', name: 'Six of Swords', viName: 'Sáu Kiếm', slotTitle: 'Quá Khứ', reversed: false },
+      { id: 'c_01', name: 'The Magician', viName: 'Ảo Thuật Gia', slotTitle: 'Hiện Tại', reversed: false },
+      { id: 'c_19', name: 'The Sun', viName: 'Mặt Trời', slotTitle: 'Tương Lai', reversed: false }
+    ],
+    readingResult: 'Hello Alex, Rost here. Moving from Six of Swords through The Magician toward The Sun points to a deliberate transition where your existing skills already carry you forward once time-zone overlaps are agreed in writing.',
+    predictionText: 'Rost’s guess is that you will lock in a trial remote month first to test time-zone rhythm, aligned with Six of Swords, The Magician and The Sun.',
+    likes: [],
+    comments: [],
+    createdAt: '2026-12-02T07:30:00.000Z'
+  }
+];
+
+function hubEnsureSampleSocial_(db) {
+  var has = {};
+  for (var i = 0; i < db.socialPosts.length; i++) has[db.socialPosts[i].id] = true;
+  for (var j = 0; j < HUB_SAMPLE_POSTS.length; j++) {
+    if (!has[HUB_SAMPLE_POSTS[j].id]) db.socialPosts.push(JSON.parse(JSON.stringify(HUB_SAMPLE_POSTS[j])));
+  }
+}
+
 function hubEnsureShape_(db) {
   db = db && typeof db === 'object' ? db : {};
   db.members = db.members || {};
@@ -93,6 +206,7 @@ function hubEnsureShape_(db) {
   db.promoCodes = db.promoCodes || JSON.parse(JSON.stringify(HUB_DEFAULT_CODES));
   db.readings = Array.isArray(db.readings) ? db.readings : [];
   db.socialPosts = Array.isArray(db.socialPosts) ? db.socialPosts : [];
+  hubEnsureSampleSocial_(db);
   db.broadcasts = Array.isArray(db.broadcasts) ? db.broadcasts : [{
     id: 'bc_welcome',
     title: 'Chào mừng đến với Ta Văn Rót',
@@ -269,14 +383,14 @@ function hubFeedPayload_(db, actor) {
       id: p.id, title: p.title || '', question: p.question, spreadName: p.spreadName, vibe: p.vibe,
       shareMode: p.shareMode || 'all', cards: p.cards || [], readingResult: p.readingResult || '', predictionText: p.predictionText || '',
       authorUsername: p.authorUsername, authorName: p.authorName || (authM && authM.displayName) || p.authorUsername,
-      authorTier: authM ? hubMemberTier_(authM) : 'normal',
+      authorTier: authM ? hubMemberTier_(authM) : (p.authorTier || 'normal'),
       isMine: Boolean(actor.username && p.authorUsername === actor.username),
       likesCount: Array.isArray(p.likes) ? p.likes.length : 0,
       likedByMe: Boolean(actor.username && Array.isArray(p.likes) && p.likes.indexOf(actor.username) >= 0),
       isRead: isRead,
       comments: (p.comments || []).map(function (c) {
         var cm = db.members[c.authorUsername];
-        return { id: c.id, authorUsername: c.authorUsername, authorName: c.authorName || c.authorUsername, authorTier: cm ? hubMemberTier_(cm) : 'normal', text: c.text, createdAt: c.createdAt };
+        return { id: c.id, authorUsername: c.authorUsername, authorName: c.authorName || c.authorUsername, authorTier: cm ? hubMemberTier_(cm) : (c.authorTier || 'normal'), text: c.text, createdAt: c.createdAt };
       }),
       createdAt: p.createdAt
     };
@@ -470,7 +584,7 @@ function handleHubApi_(data) {
       if (db.spinLogs.length > 200) db.spinLogs = db.spinLogs.slice(0, 200);
       hubWriteDb_(db);
       var newWs = hubWelcomeSpins_(spUser), newBs = Math.max(0, Number(spUser.bonusSpins) || 0);
-      return { status: 'success', slotIndex: slotIdx, slot: slot, usedWelcomeSpin: usedType === 'welcome', usedBonusSpin: usedType === 'bonus', tokens: spUser.tokens, welcomeSpins: newWs, bonusSpins: newBs, freeSpins: newWs + newBs };
+      return { status: 'success', slotIndex: slotIdx, slot: slot, rewardTokens: slot.tokens, usedWelcomeSpin: usedType === 'welcome', usedBonusSpin: usedType === 'bonus', tokens: spUser.tokens, welcomeSpins: newWs, bonusSpins: newBs, freeSpins: newWs + newBs };
     }
 
     if (action === '/api/member/redeem') {

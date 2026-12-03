@@ -94,13 +94,7 @@
     }
     const question = $('question').value.trim();
     if (!question) { $('form-error').textContent = 'Bạn để lại một câu hỏi để Rót hiểu điều bạn đang nghĩ nhé.'; $('question').focus(); return; }
-    if (window.TarotHub) {
-      authPending = true;
-      let canStart = false;
-      try { canStart = await window.TarotHub.checkReading(); }
-      finally { authPending = false; }
-      if (!canStart) return;
-    }
+    // Phương án A (Onboarding): Khách mới xáo bài 3D, rút và lật bài miễn phí trước khi mở khóa lời giải 5 Token.
     clearSession();
     state = { userName: value.name.trim(), userGender: value.gender, userQuestion: question, userVibe: value.vibe, dob, zodiac: persona.zodiac(dob.day, dob.month, dob.year),
       activeSpread: spreads[value.spread], selectedCards: [], readingResult: '', followupHistory: [],
@@ -143,21 +137,52 @@
   document.querySelectorAll('[data-restart]').forEach(button => button.addEventListener('click', restart));
   $('flip-all').addEventListener('click', () => engine.flipAll());
   const dialogFocus = new WeakMap(), dialogClosures = new WeakMap();
+  function finalizeClosingDialogs() {
+    for (const item of document.querySelectorAll('dialog.is-closing')) {
+      if (item.open) item.close();
+      item.removeAttribute('open');
+      item.classList.remove('is-closing');
+      item.inert = false;
+      item.style.pointerEvents = '';
+      dialogClosures.delete(item);
+    }
+  }
   function showDialog(id) {
-    const dialog = $(id); if (dialog.open) return;
+    finalizeClosingDialogs();
+    const dialog = $(id); if (!dialog) return;
+    dialog.classList.remove('is-closing');
+    dialog.inert = false;
+    dialog.style.pointerEvents = '';
+    if (dialog.open) return;
     dialogFocus.set(dialog, document.activeElement); engine.blockInput(true); dialog.showModal();
     $('modal-shade').classList.add('visible');
     dialog.querySelector('h2')?.focus({ preventScroll: true });
     requestAnimationFrame(() => requestAnimationFrame(() => { if (dialog.open && !dialog.classList.contains('is-closing')) dialog.classList.add('is-visible'); }));
   }
   function closeDialog(dialog) {
-    if (!dialog.open) return Promise.resolve();
+    if (!dialog || (!dialog.open && !dialog.classList.contains('is-closing'))) return Promise.resolve();
     if (dialogClosures.has(dialog)) return dialogClosures.get(dialog);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    dialog.classList.remove('is-visible');
+    dialog.close(); // Immediately release top-layer ::backdrop & page inertness so rapid clicks never get swallowed
+    if (![...document.querySelectorAll('dialog[open]')].some(item => !item.classList.contains('is-closing'))) $('modal-shade').classList.remove('visible');
+    if (reduced) {
+      dialog.classList.remove('is-closing');
+      return Promise.resolve();
+    }
+    dialog.classList.add('is-closing');
+    dialog.style.pointerEvents = 'none';
+    dialog.setAttribute('open', '');
     const closing = new Promise(resolve => {
-      dialog.classList.add('is-closing'); dialog.classList.remove('is-visible');
-      if (![...document.querySelectorAll('dialog[open]')].some(item => !item.classList.contains('is-closing'))) $('modal-shade').classList.remove('visible');
-      const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 820;
-      setTimeout(() => { dialog.close(); dialog.classList.remove('is-closing'); dialogClosures.delete(dialog); resolve(); }, duration);
+      setTimeout(() => {
+        if (dialog.classList.contains('is-closing')) {
+          dialog.removeAttribute('open');
+          dialog.classList.remove('is-closing');
+          dialog.style.pointerEvents = '';
+        }
+        dialogClosures.delete(dialog);
+        resolve();
+      }, 220);
     });
     dialogClosures.set(dialog, closing); return closing;
   }
@@ -251,6 +276,90 @@
   }
   $('chat-unlock-btn')?.addEventListener('click', unlockChatFromModal);
 
+  function streamReadingText(container, requestVersion) {
+    if (!container || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const paras = [...container.querySelectorAll('.reading-section-content p')];
+    if (!paras.length) return;
+    const queue = paras.map(p => ({ el: p, full: p.textContent, pos: 0 }));
+    for (const item of queue) item.el.textContent = '';
+    let idx = 0;
+    let done = false;
+    const finishAll = () => {
+      if (done) return;
+      done = true;
+      for (const item of queue) item.el.textContent = item.full;
+    };
+    container.addEventListener('click', finishAll, { once: true });
+    const timer = setInterval(() => {
+      if (done || requestVersion !== version || !$('reading-modal').open) {
+        clearInterval(timer);
+        if (requestVersion === version) finishAll();
+        return;
+      }
+      const cur = queue[idx];
+      if (!cur) { clearInterval(timer); done = true; return; }
+      const nextSpace = cur.full.indexOf(' ', cur.pos + 14);
+      cur.pos = nextSpace === -1 ? cur.full.length : nextSpace + 1;
+      cur.el.textContent = cur.full.slice(0, cur.pos);
+      if (cur.pos >= cur.full.length) idx++;
+    }, 26);
+  }
+
+  function renderOnboardingPaywall() {
+    const english = state.userVibe === 'rost';
+    const reader = persona.tone(state.userVibe).label;
+    const c0 = state.selectedCards[0];
+    const c0Name = c0 ? (english ? c0.data.name : c0.data.viName) : '';
+    const c0Ori = c0 ? (english ? (c0.isReversed ? 'Reversed' : 'Upright') : (c0.isReversed ? 'Ngược' : 'Xuôi')) : '';
+    const cardsSummary = state.selectedCards.map(c => (english ? c.data.name : c.data.viName) + (c.isReversed ? (english ? ' (Rev)' : ' (Ngược)') : '')).join(' · ');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'reading-paywall-wrap';
+
+    const hook = document.createElement('section');
+    hook.className = 'reading-section reading-hook-preview';
+    const hookRole = document.createElement('p');
+    hookRole.className = 'reading-section-role';
+    hookRole.textContent = english ? 'FIRST IMPRESSION' : 'MỞ ĐẦU TỪ ' + reader.toUpperCase();
+    const hookTitle = document.createElement('h4');
+    hookTitle.textContent = english ? `${c0Name} (${c0Ori}) opens your spread` : `${c0Name} (${c0Ori}) mở đầu thông điệp của bạn`;
+    const hookText = document.createElement('p');
+    const qPreview = state.userQuestion.length > 76 ? state.userQuestion.slice(0, 76) + '…' : state.userQuestion;
+    hookText.textContent = english
+      ? `You drew ${cardsSummary} for “${qPreview}”. ${c0Name} immediately points toward ${(c0?.isReversed ? c0?.data.revMeaning : c0?.data.meaning || 'a turning point').toLowerCase()}, setting the tone for the rest of the spread.`
+      : `Bạn vừa rút bộ ${cardsSummary} cho câu hỏi “${qPreview}”. Riêng ${c0Name} (${c0Ori}) đã chạm ngay vào điểm mấu chốt về ${(c0?.isReversed ? c0?.data.revMeaning : c0?.data.meaning || 'nhịp chuyển động hiện tại').toLowerCase()} — đây là manh mối đầu tiên trước khi ${reader} nối toàn bộ các lá lại với nhau.`;
+    hook.append(hookRole, hookTitle, hookText);
+
+    const card = document.createElement('section');
+    card.className = 'reading-paywall-card';
+    card.innerHTML = english
+      ? `<span class="eyebrow">UNLOCK FULL READING</span>
+         <h4>Read all ${state.selectedCards.length} cards, Overview &amp; ${reader}'s Prediction</h4>
+         <p class="field-note">Only <strong>5 Tokens (5,000đ)</strong> via instant VietQR — deducted <strong>only after</strong> the AI finishes writing your full reading.</p>
+         <div class="paywall-actions">
+           <button type="button" id="paywall-qr-btn" class="gold-button">Unlock Full Reading · 5.000đ →</button>
+           <button type="button" id="paywall-auth-btn" class="outline-button">Login / Giftcode (+1 Free Spin)</button>
+         </div>`
+      : `<span class="eyebrow">MỞ KHÓA LỜI GIẢI CHI TIẾT</span>
+         <h4>Xem trọn diễn giải ${state.selectedCards.length} lá, Góc nhìn chung &amp; Phán đoán của ${reader}</h4>
+         <p class="field-note">Chỉ <strong>5 Token (5.000đ)</strong> qua VietQR tức thì — cam kết <strong>chỉ trừ Token sau khi AI trả lời hoàn chỉnh</strong> (lỗi kết nối hoàn 100%).</p>
+         <div class="paywall-actions">
+           <button type="button" id="paywall-qr-btn" class="gold-button">Mở khóa lời giải · 5.000đ →</button>
+           <button type="button" id="paywall-auth-btn" class="outline-button">Đăng nhập (+1 quay) / Nhập Code</button>
+         </div>`;
+
+    wrap.append(hook, card);
+    const out = $('reading-text');
+    out.textContent = '';
+    out.appendChild(wrap);
+    $('paywall-qr-btn')?.addEventListener('click', () => {
+      window.TarotHub?.openUnlockReading(() => requestReading(), 'wallet');
+    });
+    $('paywall-auth-btn')?.addEventListener('click', () => {
+      window.TarotHub?.openUnlockReading(() => requestReading(), 'auth');
+    });
+  }
+
   async function requestReading() {
     if (readingPending || state.readingResult || !state.selectedCards.every(card => card.isFlipped)) return;
     const remaining = preview ? 0 : ai.retryAfter();
@@ -259,13 +368,31 @@
       $('reading-text').textContent = 'Rót đang tạm bận. Các lá bài vẫn được giữ; bạn thử lại sau khoảng ' + remaining + ' giây nhé.';
       updateReadingRetry(); return;
     }
-    if (window.TarotHub && !state.readingGrantId) {
-      const canStart = await window.TarotHub.checkReading();
-      if (!canStart) return;
+    if (!preview && window.TarotHub && !state.readingGrantId) {
+      const hasQuota = await window.TarotHub.hasQuotaAsync();
+      if (!hasQuota) {
+        $('reading-loading').hidden = true;
+        $('retry-reading').hidden = true;
+        renderOnboardingPaywall();
+        return;
+      }
     }
     clearTimeout(readingRetryTimer);
     readingPending = true; const requestVersion = version;
-    $('reading-loading').hidden = false; $('retry-reading').hidden = true; $('reading-text').textContent = '';
+    const loadingEl = $('reading-loading');
+    const loadingMsg = loadingEl.querySelector('p');
+    const readerNameStr = persona.tone(state.userVibe).label;
+    const stageSteps = state.userVibe === 'rost'
+      ? ['Connecting the spread positions…', 'Synthesizing the Overview…', 'Writing Rost’s final prediction…']
+      : [readerNameStr + ' đang lắng nghe câu hỏi của bạn…', 'Đang đối chiếu các lá và viết Góc nhìn chung…', 'Đang hoàn thiện Phán đoán của ' + readerNameStr + '…'];
+    let stageIdx = 0;
+    loadingMsg.textContent = stageSteps[0];
+    const stageTimer = setInterval(() => {
+      if (!readingPending || requestVersion !== version) return;
+      stageIdx = Math.min(stageSteps.length - 1, stageIdx + 1);
+      loadingMsg.textContent = stageSteps[stageIdx];
+    }, 4200);
+    loadingEl.hidden = false; $('retry-reading').hidden = true; $('reading-text').textContent = '';
     if ($('vip-greeting-banner')) $('vip-greeting-banner').hidden = true;
     let session = null;
     try {
@@ -274,12 +401,11 @@
       reading.assertComplete(result, state);
       if (requestVersion !== version) return;
 
-      // Chỉ trừ 5 Token KHI ĐÃ CÓ CÂU TRẢ LỜI HOÀN CHỈNH TỪ AI
-      if (window.TarotHub && !state.readingGrantId) {
+      // Chỉ trừ 5 Token KHI ĐÃ CÓ CÂU TRẢ LỜI HOÀN CHỈNH TỪ AI (bỏ qua ở chế độ preview)
+      if (!preview && window.TarotHub && !state.readingGrantId) {
         const billed = await window.TarotHub.chargeReading();
         if (!billed?.ok) {
-          $('reading-text').textContent = 'Số dư Token không đủ để hiển thị lời giải. Vui lòng nạp thêm rồi bấm Thử lại lời giải.';
-          updateReadingRetry();
+          renderOnboardingPaywall();
           return;
         }
         state.readingGrantId = billed.grantId || 'billed';
@@ -291,6 +417,7 @@
       window.TarotSpoiler?.destroy($('reading-text'));
       reading.render($('reading-text'), result, state, document);
       window.TarotSpoiler?.init($('reading-text'));
+      streamReadingText($('reading-text'), requestVersion);
       $('conversation').hidden = $('feedback-panel').hidden = false;
       if ($('reading-share-btn')) $('reading-share-btn').hidden = false;
       syncChatGate();
@@ -308,7 +435,10 @@
       $('reading-text').textContent = error.message || 'Rót chưa kết nối được. Bạn thử lại sau một chút nhé.';
       updateReadingRetry();
       if (!preview) window.TarotSheets.begin(logProfile(error)).record(error.message, 'Thất bại').catch(() => {});
-    } finally { if (requestVersion === version) { readingPending = false; $('reading-loading').hidden = true; } }
+    } finally {
+      clearInterval(stageTimer);
+      if (requestVersion === version) { readingPending = false; $('reading-loading').hidden = true; }
+    }
   }
   $('open-reading').addEventListener('click', () => {
     if ($('open-reading').disabled || restarting) return;

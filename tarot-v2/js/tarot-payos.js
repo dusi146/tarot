@@ -365,9 +365,18 @@
     document.querySelectorAll('[data-requires-auth]').forEach(el => { el.hidden = isMember; });
     document.querySelectorAll('[data-member-only]').forEach(el => { el.hidden = !isMember; });
 
+    const beginBtn = $('begin-reading');
+    if (beginBtn && beginBtn.dataset.busy !== '1') {
+      beginBtn.innerHTML = hubState.tokens >= TOKEN_COST
+        ? 'Bắt đầu trải bài · 5 Token <span aria-hidden="true">→</span>'
+        : 'Xáo &amp; rút bài miễn phí <span aria-hidden="true">→</span>';
+    }
+
     const spinBtn = $('spin-go-btn');
     if (spinBtn) {
-      if (hubState.welcomeSpins > 0) {
+      if (!isMember) {
+        spinBtn.textContent = 'Đăng nhập / Tạo TK (+1 quay miễn phí) ✦';
+      } else if (hubState.welcomeSpins > 0) {
         spinBtn.textContent = 'Quay miễn phí (Quà tạo TK) ✦';
       } else if (hubState.bonusSpins > 0) {
         spinBtn.textContent = `Quay thưởng (Còn ${hubState.bonusSpins} lượt) ✦`;
@@ -1232,7 +1241,11 @@
 
   async function spinWheel() {
     if (spinning) return;
-    if (hubState.mode !== 'member') { openHub('wallet', true); return; }
+    if (hubState.mode !== 'member') {
+      showAuthBox('register');
+      notice('Đăng nhập hoặc tạo tài khoản để nhận ngay +1 lượt quay miễn phí!');
+      return;
+    }
     if (hubState.freeSpins <= 0 && hubState.tokens < TOKEN_COST) {
       notice('Cần 5 Token để quay. Bạn nạp thêm Token nhé!');
       switchTab('wallet');
@@ -1246,7 +1259,7 @@
 
     try {
       const data = await apiRequest('/api/member/spin', { method: 'POST', body: {} });
-      const idx = Number(data.slotIndex) || 0;
+      const idx = Math.max(0, Math.min(SPIN_SLOTS.length - 1, Number(data.slotIndex) || 0));
       const degPerSlot = 360 / SPIN_SLOTS.length;
       const targetMod = (360 - idx * degPerSlot) % 360;
       const currentMod = ((wheelAngle % 360) + 360) % 360;
@@ -1262,7 +1275,7 @@
       hubState.bonusSpins = Number(data.bonusSpins) || 0;
       hubState.freeSpins = Number(data.freeSpins) || 0;
       renderAll();
-      const won = data.rewardTokens;
+      const won = Number(data.rewardTokens ?? data.slot?.tokens ?? SPIN_SLOTS[idx]?.tokens ?? 0);
       if (resultEl) {
         resultEl.textContent = won > 0
           ? `Chúc mừng! Bạn trúng ${won} Token (Số dư: ${data.tokens} Token).`
@@ -1312,7 +1325,38 @@
     return list[idx];
   }
 
+  async function resumeUnlockContinuation() {
+    const cont = pendingContinuation;
+    if (!cont || cont.type !== 'reading_unlock') return false;
+    if (hubState.tokens < TOKEN_COST) return false;
+    pendingContinuation = null;
+    await closeHub();
+    resetOrderView(false);
+    cont.onUnlock?.();
+    return true;
+  }
+
   window.TarotHub = {
+    hasReadingQuota() {
+      return hubState.tokens >= TOKEN_COST;
+    },
+
+    async hasQuotaAsync() {
+      if (hubState.tokens >= TOKEN_COST) return true;
+      await syncFromServer();
+      return hubState.tokens >= TOKEN_COST;
+    },
+
+    openUnlockReading(onUnlock, tab = 'wallet') {
+      pendingContinuation = { type: 'reading_unlock', onUnlock };
+      resetOrderView(false);
+      if (tab === 'auth' && hubState.mode !== 'member') {
+        openHub('wallet', true, 'register');
+      } else {
+        openHub(tab || 'wallet', false);
+      }
+    },
+
     async checkReading() {
       try {
         await apiRequest('/api/member/check-reading', { method: 'POST', body: {} });
@@ -1516,6 +1560,8 @@
             pendingContinuation = null;
             await closeHub();
             openComposeModal({ draft, allowSourceSwitch });
+          } else {
+            await resumeUnlockContinuation();
           }
         } catch (err) {
           if (errEl) errEl.textContent = err.message;
@@ -1625,7 +1671,9 @@
       pendingContinuation = null;
       await closeHub();
       resetOrderView(false);
-      if (cont?.type === 'reading' && hubState.tokens >= TOKEN_COST) {
+      if (cont?.type === 'reading_unlock' && hubState.tokens >= TOKEN_COST) {
+        cont.onUnlock?.();
+      } else if (cont?.type === 'reading' && hubState.tokens >= TOKEN_COST) {
         window.TarotAppBridge?.submitIntentForm?.();
       } else if (cont?.type === 'chat') {
         if (hubState.tokens >= TOKEN_COST) {
@@ -1643,7 +1691,7 @@
         const res = pendingContinuation.resolve;
         pendingContinuation = null;
         res({ ok: false });
-      } else if (pendingContinuation?.type === 'reading') {
+      } else if (pendingContinuation?.type === 'reading' || pendingContinuation?.type === 'reading_unlock') {
         pendingContinuation = null;
       }
     });
@@ -1654,6 +1702,9 @@
 
     $('payos-copy-content')?.addEventListener('click', () => copyText(activeOrder?.addInfo, 'nội dung CK'));
     $('payos-copy-account')?.addEventListener('click', () => copyText(activeOrder?.accountNumber, 'số tài khoản'));
+    document.querySelectorAll('[data-copy-text]').forEach(btn => {
+      btn.addEventListener('click', () => copyText(btn.dataset.copyText, 'email hỗ trợ'));
+    });
 
     $('payos-redeem-form')?.addEventListener('submit', async e => {
       e.preventDefault();
@@ -1671,6 +1722,7 @@
           if (status) status.textContent = msg;
           input.value = '';
           notice(msg);
+          await resumeUnlockContinuation();
         } catch (err) {
           if (status) status.textContent = err.message;
         }

@@ -34,6 +34,8 @@
       .replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u20E3✦★☆]/gu, '')
       .replace(/(\d)[ \t]*[—–][ \t]*(?=\d)/g, '$1 đến ')
       .replace(/[ \t]*[—–][ \t]*/g, ', ').replace(/[↗↘]/g, '').replace(/→/g, ' đến ')
+      .replace(/\bnghẽn\s+nhẽn\b/giu, 'nghẽn')
+      .replace(/\b(\p{L}+)(?:[ \t]+\1){2,}\b/giu, '$1')
       .replace(/^[ \t]*[-_=]{3,}[ \t]*$/gm, '').replace(/^[ \t]+/gm, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   }
   function sections(text, state) {
@@ -140,7 +142,9 @@
         content.id = (container.id || 'tarot-reading') + '-prediction-' + index; content.tabIndex = -1;
         content.setAttribute('role', 'region'); content.setAttribute('aria-label', predictionTitle(state));
         const button = document.createElement('button'); button.type = 'button'; button.className = 'prediction-reveal';
-        const label = document.createElement('span'); label.className = 'prediction-reveal-label'; label.textContent = english(state) ? 'Tap to reveal the prediction' : 'Chạm để xem phán đoán';
+        const cueText = english(state) ? 'Tap to reveal the prediction' : 'Chạm để xem phán đoán';
+        button.setAttribute('aria-label', (english(state) ? "Tap to reveal " : "Chạm để mở ") + predictionTitle(state));
+        const label = document.createElement('span'); label.className = 'prediction-reveal-label'; label.textContent = cueText;
         button.appendChild(label); button.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-controls', content.id);
         const reveal = () => {

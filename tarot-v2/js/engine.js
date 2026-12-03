@@ -3167,20 +3167,20 @@
           const dir = ringId === 0 ? 1.0 : -0.88;
           const theta = state.shufflePhase * dir + (slotInRing / totalInRing) * TAU;
 
-          const radiusX = (ringId === 0 ? 2.48 : 3.68) * breath * layoutMetrics.shuffleScaleX;
-          const radiusY = (ringId === 0 ? 0.96 : 1.50) * breath * layoutMetrics.shuffleScaleY;
-          const baseZ   = (ringId === 0 ? 0.68 : -0.92);
-          const zWave   = Math.sin(theta) * 0.42 + (slotInRing - 6) * 0.026;
+          const radiusX = (ringId === 0 ? 2.48 : 3.74) * breath * layoutMetrics.shuffleScaleX;
+          const radiusY = (ringId === 0 ? 0.94 : 1.52) * breath * layoutMetrics.shuffleScaleY;
+          const baseZ   = (ringId === 0 ? 0.96 : -1.16);
+          const zWave   = Math.sin(theta) * 0.34 + (slotInRing - totalInRing / 2) * 0.082;
 
-          const riffleLift = Math.sin(theta * 2.0 + t * 1.8) * 0.24 * state.shuffleEnergy;
+          const riffleLift = Math.sin(theta * 2.0 + t * 1.8) * 0.20 * state.shuffleEnergy;
 
           const px = Math.cos(theta) * radiusX;
           const py = Math.sin(theta) * radiusY + riffleLift;
           const pz = baseZ + zWave;
 
-          const bankZ = -Math.sin(theta) * 0.28 * dir;
-          const tiltX = Math.cos(theta) * 0.18;
-          const yawY  = Math.PI + Math.cos(theta) * 0.38;
+          const bankZ = -Math.sin(theta) * 0.22 * dir;
+          const tiltX = Math.cos(theta) * 0.10;
+          const yawY  = Math.PI + Math.cos(theta) * 0.24;
 
           c.targetPos.set(px, py, pz);
           c.targetRot.set(tiltX, yawY, bankZ);
@@ -3331,7 +3331,7 @@
           const compressedOff = sign * (absOff + Math.min(absOff, 1.0) * 0.14);
           const spreadX = compressedOff * baseSpacingX + (layoutMetrics.fanBaseX || 0);
 
-          const spreadY = (layoutMetrics.fanBaseY || 0) + 0.08 - Math.pow(absOff, 1.35) * 0.052 + c.hoverAmount * 0.14;
+          const spreadY = (layoutMetrics.fanBaseY || 0) - 0.14 - Math.pow(absOff, 1.35) * 0.052 + c.hoverAmount * 0.14;
           const spreadZ = 0.85 - absOff * 0.52 + (absOff < 0.5 ? (0.5 - absOff) * 0.45 : 0) + c.hoverAmount * 0.25;
 
           const centerProminence = Math.exp(-absOff * absOff * 0.45);
@@ -4056,7 +4056,7 @@ function refreshHomeBounds() {
   if (innerWidth >= 768 || innerHeight <= innerWidth || document.getElementById('welcome-panel').hidden) return;
   const heading = document.querySelector('.welcome-heading').getBoundingClientRect();
   const form = document.getElementById('intent-form').getBoundingClientRect();
-  if (form.height > 0) { homeBounds.top = heading.bottom + 14; homeBounds.bottom = form.top - 16; }
+  if (form.height > 0) { homeBounds.top = heading.bottom + 20; homeBounds.bottom = form.top - 18; }
 }
 const homeObserver = new ResizeObserver(refreshHomeBounds);
 homeObserver.observe(document.getElementById('intent-form'));

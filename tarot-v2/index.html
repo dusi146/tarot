@@ -256,7 +256,7 @@
     <div class="sheet-scroll">
       <p id="preview-notice" class="preview-notice" hidden>Bản xem thử. Lời giải và tâm sự được mô phỏng; không gửi dữ liệu ra ngoài.</p>
       <div id="reading-cards" class="reading-cards" aria-label="Các lá đã rút"></div>
-      <div id="reading-loading" class="reading-loading" role="status"><span class="loader-ring"></span><p>Rót đang đọc những lá bài…</p></div>
+      <div id="reading-loading" class="reading-loading" role="status"><span class="loader-ring"></span><p>Rót đang đọc những lá bài…</p><div class="reading-progress-track" aria-hidden="true"><div class="reading-progress-fill"></div></div></div>
       <div id="vip-greeting-banner" class="tier-greeting-banner" hidden></div>
       <div id="reading-text" class="reading-text" aria-live="polite"></div>
       <button id="retry-reading" class="outline-button" type="button" hidden>Thử lại lời giải</button>
@@ -355,14 +355,41 @@
         <div id="payos-guest-pkgs">
           <div class="payos-pkg-card selected">
             <div class="payos-pkg-top"><strong>Xem nhanh 1 câu hỏi · 5 Token</strong><span class="payos-price">5.000 đ</span></div>
+            <p>Chỉ trừ Token sau khi AI trả lời hoàn chỉnh · Bảo lưu lượt nếu lỗi mạng.</p>
           </div>
           <button type="button" id="payos-guest-create-btn" class="gold-button payos-full-btn">Tạo mã VietQR thanh toán · 5.000đ →</button>
           <div class="hub-locked-card">
             <div>
-              <strong>Nạp tự do, VIP &amp; VUA</strong>
-              <p class="field-note">Đăng nhập để nạp từ 2.000đ, nâng cấp VIP/VUA và lưu trải bài.</p>
+              <strong>Nạp tự do từ 2.000đ, mở VIP &amp; VUA</strong>
+              <p class="field-note">Tạo tài khoản nhận ngay +1 quay miễn phí, lưu lịch sử &amp; đăng bài MXH Rót.</p>
             </div>
             <button type="button" id="hub-upgrade-auth-btn" class="outline-button">Tạo tài khoản</button>
+          </div>
+          <div class="tier-offers-grid">
+            <div class="tier-offer-card vip-offer">
+              <div class="tier-offer-head">
+                <span class="badge-vip"><svg class="tier-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.2 8.6 22 9.6 17 14.5 18.2 21.5 12 18.1 5.8 21.5 7 14.5 2 9.6 8.8 8.6 12 2"/></svg> VIP</span>
+                <strong>99.000 đ <small>/ 30 ngày</small></strong>
+              </div>
+              <ul class="tier-perks">
+                <li>+10 lượt Vòng quay may mắn</li>
+                <li>Huy hiệu VIP ánh vàng sau tên</li>
+                <li>Lời chào VIP riêng mỗi trải bài</li>
+              </ul>
+              <button type="button" class="outline-button payos-full-btn" data-go-auth>Đăng nhập để nâng VIP</button>
+            </div>
+            <div class="tier-offer-card king-offer">
+              <div class="tier-offer-head">
+                <span class="badge-king"><svg class="tier-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18"/><path d="M4 15 2.8 7.5 8 11l4-6 4 6 5.2-3.5L20 15H4Z"/></svg> VUA</span>
+                <strong>499.000 đ <small>/ 30 ngày</small></strong>
+              </div>
+              <ul class="tier-perks">
+                <li>+50 lượt quay &amp; +999 Token</li>
+                <li>Danh hiệu VUA hoàng kim trước tên</li>
+                <li>Khung đăng bài &amp; bình luận phát sáng</li>
+              </ul>
+              <button type="button" class="gold-button payos-full-btn" data-go-auth>Đăng nhập để lên VUA</button>
+            </div>
           </div>
         </div>
 
@@ -416,6 +443,21 @@
           </div>
         </div>
       </div>
+
+      <details class="payos-faq-box">
+        <summary>Hướng dẫn thanh toán VietQR &amp; Hỗ trợ nhanh <span aria-hidden="true">▾</span></summary>
+        <div class="payos-faq-body">
+          <p><strong>1. Thanh toán an toàn qua VietQR PayOS:</strong> Sau khi chuyển khoản đúng nội dung, hệ thống tự cộng Token trong 5–15 giây (không cần chụp màn hình).</p>
+          <p><strong>2. Chính sách bảo vệ lượt đọc:</strong> Token <strong>chỉ bị trừ sau khi AI trả lời hoàn chỉnh</strong>. Nếu kết nối AI bị gián đoạn, bạn không bị trừ hoặc được hoàn lại 100%.</p>
+          <p><strong>3. Cần hỗ trợ giao dịch / đối soát?</strong> Liên hệ trực tiếp qua kênh chính thức:</p>
+          <div class="support-contact-links">
+            <a class="support-contact-pill" href="https://zalo.me" target="_blank" rel="noopener noreferrer">Zalo Hỗ Trợ</a>
+            <a class="support-contact-pill" href="https://m.me" target="_blank" rel="noopener noreferrer">Facebook Fanpage</a>
+            <a class="support-contact-pill" href="https://t.me" target="_blank" rel="noopener noreferrer">Telegram</a>
+            <button type="button" class="support-contact-pill" data-copy-text="hotro@tavanrot.online">Email: hotro@tavanrot.online</button>
+          </div>
+        </div>
+      </details>
 
       <div id="payos-step-qr" hidden>
         <div class="payos-qr-wrap">
@@ -484,7 +526,7 @@
         <p>Đăng nhập hoặc tạo tài khoản để nhận ngay <strong>1 lượt quay miễn phí</strong> và tham gia Vòng quay may mắn.</p>
         <button type="button" class="gold-button" data-go-auth>Đăng nhập / Tạo tài khoản</button>
       </div>
-      <div data-member-only class="spin-arena">
+      <div class="spin-arena">
         <div class="spin-wheel-wrap">
           <div class="spin-pointer" aria-hidden="true">▼</div>
           <canvas id="spin-canvas" width="320" height="320"></canvas>
@@ -492,6 +534,15 @@
         <div class="spin-controls">
           <button type="button" id="spin-go-btn" class="gold-button payos-full-btn">Quay ngay · 5 Token ✦</button>
           <p id="spin-result-text" class="spin-result-text" aria-live="polite">Chạm để thử vận may cùng Rót!</p>
+          <div class="spin-odds-strip" aria-label="Cơ cấu giải thưởng Vòng quay">
+            <span class="spin-odds-chip"><strong>+100</strong> Token</span>
+            <span class="spin-odds-chip"><strong>+50</strong> Token</span>
+            <span class="spin-odds-chip"><strong>+20</strong> Token</span>
+            <span class="spin-odds-chip"><strong>+10</strong> Token</span>
+            <span class="spin-odds-chip"><strong>5 Token</strong> · Huề vốn</span>
+            <span class="spin-odds-chip"><strong>3 Token</strong> · Gỡ nhẹ</span>
+            <span class="spin-odds-chip"><strong>0 Token</strong> · Trắng tay</span>
+          </div>
         </div>
       </div>
     </section>
