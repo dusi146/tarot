@@ -65,7 +65,16 @@
       "expiresAt": 1798871643753
     }
   },
-  "guests": {},
+  "guests": {
+    "gst_j9vozmfkx5mx7ar838": {
+      "guestId": "gst_j9vozmfkx5mx7ar838",
+      "tokens": 0,
+      "chatRemaining": 0,
+      "seenSocialIds": [],
+      "readBroadcastIds": [],
+      "createdAt": "2026-12-03T08:32:36.796Z"
+    }
+  },
   "orders": {
     "280689962": {
       "orderCode": "280689962",
@@ -399,6 +408,15 @@
       "createdAt": "2026-12-03T06:32:59.894Z"
     }
   ],
-  "adminSessions": {},
+  "adminSessions": {
+    "adm_58780cfe049990cf7b48f4049080940191933dcb1dfe2a07": {
+      "expiresAt": 1796891569994,
+      "createdAt": "2026-12-03T08:32:49.994Z"
+    },
+    "adm_1429e1dfbb5ea3a45785718dd35c018d15c6409c8d92a18d": {
+      "expiresAt": 1796891583993,
+      "createdAt": "2026-12-03T08:33:03.993Z"
+    }
+  },
   "broadcasts": []
 }

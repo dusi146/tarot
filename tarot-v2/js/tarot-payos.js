@@ -936,7 +936,7 @@
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
-    for (const name of ['wallet', 'spin', 'code', 'history']) {
+    for (const name of ['wallet', 'auth', 'spin', 'code', 'history']) {
       const panel = $('hub-panel-' + name);
       if (panel) panel.hidden = name !== tabName;
     }
@@ -944,11 +944,10 @@
   }
 
   function openHub(tabName = 'wallet', openAuth = false, requestedAuthMode = 'register') {
-    switchTab(tabName);
     if (openAuth && hubState.mode !== 'member') {
       showAuthBox(requestedAuthMode === 'login' ? 'login' : 'register');
-    } else if (!openAuth && $('hub-auth-box')) {
-      $('hub-auth-box').hidden = true;
+    } else {
+      switchTab(tabName === 'auth' && hubState.mode === 'member' ? 'wallet' : tabName);
     }
     showAppDialog('payos-modal');
     if (openAuth && hubState.mode !== 'member') {
@@ -963,12 +962,13 @@
 
   function showAuthBox(mode) {
     authMode = mode === 'register' ? 'register' : 'login';
-    const box = $('hub-auth-box');
-    if (box) box.hidden = false;
+    switchTab('auth');
+    if ($('hub-auth-box')) $('hub-auth-box').hidden = false;
     document.querySelectorAll('[data-auth-mode]').forEach(b => b.classList.toggle('active', b.dataset.authMode === authMode));
     if ($('auth-displayname')) $('auth-displayname').hidden = authMode !== 'register';
-    if ($('auth-submit-btn')) $('auth-submit-btn').textContent = authMode === 'register' ? 'Tạo tài khoản (+1 quay)' : 'Đăng nhập';
+    if ($('auth-submit-btn')) $('auth-submit-btn').textContent = authMode === 'register' ? 'Đăng ký (+1 quay)' : 'Đăng nhập';
     if ($('auth-error')) $('auth-error').textContent = '';
+    setTimeout(() => $('auth-username')?.focus(), 80);
   }
 
   function stopPolling() {
@@ -1437,13 +1437,12 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.hubTab));
     });
     document.querySelectorAll('[data-go-auth]').forEach(btn => {
-      btn.addEventListener('click', () => { switchTab('wallet'); showAuthBox('register'); });
+      btn.addEventListener('click', () => showAuthBox('register'));
     });
 
     $('hub-show-auth-btn')?.addEventListener('click', () => showAuthBox('login'));
     $('hub-show-reg-btn')?.addEventListener('click', () => showAuthBox('register'));
     $('hub-upgrade-auth-btn')?.addEventListener('click', () => showAuthBox('register'));
-    $('auth-cancel-btn')?.addEventListener('click', () => { if ($('hub-auth-box')) $('hub-auth-box').hidden = true; });
     document.querySelectorAll('[data-auth-mode]').forEach(btn => {
       btn.addEventListener('click', () => showAuthBox(btn.dataset.authMode));
     });
@@ -1460,7 +1459,7 @@
         const data = await apiRequest(endpoint, { method: 'POST', body: { username, password, displayName } });
         setSessionToken(data.sessionToken);
         applyServerState(data);
-        if ($('hub-auth-box')) $('hub-auth-box').hidden = true;
+        switchTab('wallet');
         $('hub-auth-form').reset();
         resetOrderView(false);
         if (data.welcomeSpinGranted) {

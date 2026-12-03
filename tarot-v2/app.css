@@ -453,11 +453,14 @@ body[data-act="HOME"].return-arriving .welcome-panel{animation:none}
 .hub-reg-sm{min-height:42px;padding:8px 16px;font-size:12px;gap:8px}
 .hub-dot{width:7px;height:7px;border-radius:50%;background:#E2C285;box-shadow:0 0 8px rgba(226,194,133,.7);flex-shrink:0}
 .hub-pill-btn[data-mode="member"] .hub-dot{background:#9be7c4;box-shadow:0 0 8px rgba(155,231,196,.7)}
-.hub-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 30px 14px;border-bottom:1px solid rgba(226,194,133,.14);flex-shrink:0}
-.hub-tab{padding:8px 4px;border-radius:10px;border:1px solid rgba(226,194,133,.18);background:rgba(255,255,255,.03);color:rgba(244,239,230,.72);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-tabs{display:flex;gap:6px;padding:0 30px 14px;border-bottom:1px solid rgba(226,194,133,.14);flex-shrink:0}
+.hub-tab{flex:1 1 0;min-width:0;padding:8px 6px;border-radius:10px;border:1px solid rgba(226,194,133,.18);background:rgba(255,255,255,.03);color:rgba(244,239,230,.72);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .hub-tab.active,.hub-tab:hover{color:#F8E5B8;border-color:rgba(226,194,133,.48);background:rgba(226,194,133,.14)}
 .hub-panel{padding-top:16px}
 .hub-account-card{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(226,194,133,.2);margin-bottom:16px}
+.hub-auth-standalone{padding:18px}
+.hub-auth-head strong{display:block;font-size:15px;color:#F8E5B8;margin-bottom:4px}
+.hub-auth-head .field-note{margin:0}
 .hub-account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hub-account-row strong{color:#F8E5B8;font-size:14px;display:block;margin-bottom:4px}
 .hub-account-row .field-note{margin:0}
@@ -625,8 +628,8 @@ body[data-act="HOME"].return-arriving .welcome-panel{animation:none}
   .hub-icon-btn{width:32px!important;height:32px!important;padding:0!important}
   .hub-mini-chip[data-open-hub="spin"]{display:none}
   .payos-quota-bar{padding:9px 10px}
-  .hub-tabs{padding:0 16px 12px;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}
-  .hub-tab{font-size:11px;padding:8px 4px;min-height:36px}
+  .hub-tabs{padding:0 14px 12px;gap:4px}
+  .hub-tab{font-size:11px;padding:8px 3px;min-height:36px}
   .tier-offers-grid{grid-template-columns:1fr;gap:10px}
   .tier-offer-card{padding:14px;gap:10px}
   .social-post{padding:14px}

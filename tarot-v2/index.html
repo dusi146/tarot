@@ -316,8 +316,9 @@
     <button class="close-dialog" type="button" data-close="payos-modal" aria-label="Đóng trung tâm tài khoản"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </header>
 
-  <nav class="hub-tabs hub-tabs-4" role="tablist" aria-label="Tiện ích tài khoản">
+  <nav class="hub-tabs" role="tablist" aria-label="Tiện ích tài khoản">
     <button type="button" class="hub-tab active" role="tab" data-hub-tab="wallet" aria-selected="true">Ví &amp; Nạp</button>
+    <button type="button" class="hub-tab" role="tab" data-hub-tab="auth" data-requires-auth aria-selected="false">Đăng nhập</button>
     <button type="button" class="hub-tab" role="tab" data-hub-tab="spin" aria-selected="false">Vòng Quay</button>
     <button type="button" class="hub-tab" role="tab" data-hub-tab="code" aria-selected="false">Code</button>
     <button type="button" class="hub-tab" role="tab" data-hub-tab="history" aria-selected="false">Lịch Sử</button>
@@ -347,23 +348,6 @@
             </div>
             <button type="button" id="hub-logout-btn" class="outline-button">Đăng xuất</button>
           </div>
-        </div>
-
-        <div id="hub-auth-box" class="hub-auth-box" hidden>
-          <div class="hub-auth-switch">
-            <button type="button" class="hub-auth-mode active" data-auth-mode="login">Đăng nhập</button>
-            <button type="button" class="hub-auth-mode" data-auth-mode="register">Tạo tài khoản (+1 quay)</button>
-          </div>
-          <form id="hub-auth-form" class="hub-auth-form">
-            <input id="auth-username" placeholder="Tên đăng nhập (3-32 ký tự, không dấu)" autocomplete="username" required>
-            <input id="auth-displayname" placeholder="Tên hiển thị (tùy chọn)" hidden>
-            <input id="auth-password" type="password" placeholder="Mật khẩu (tối thiểu 4 ký tự)" autocomplete="current-password" required>
-            <p id="auth-error" class="form-error" role="alert"></p>
-            <div class="hub-auth-actions">
-              <button type="submit" id="auth-submit-btn" class="gold-button">Đăng nhập</button>
-              <button type="button" id="auth-cancel-btn" class="outline-button">Đóng</button>
-            </div>
-          </form>
         </div>
       </div>
 
@@ -465,6 +449,31 @@
           <h3>Thanh toán thành công!</h3>
           <p id="payos-issued-summary"></p>
           <button type="button" id="payos-done-btn" class="gold-button payos-full-btn">Tiếp tục ngay →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB RIÊNG: ĐĂNG NHẬP / ĐĂNG KÝ -->
+    <section id="hub-panel-auth" class="hub-panel" hidden>
+      <div class="hub-account-card hub-auth-standalone">
+        <div class="hub-auth-head">
+          <strong>Tài khoản Ta Văn Rót</strong>
+          <p class="field-note">Đăng nhập hoặc tạo tài khoản (+1 lượt quay miễn phí) để đồng bộ Token, VIP/VUA, trải bài và MXH Rót.</p>
+        </div>
+        <div id="hub-auth-box" class="hub-auth-box">
+          <div class="hub-auth-switch">
+            <button type="button" class="hub-auth-mode active" data-auth-mode="login">Đăng nhập</button>
+            <button type="button" class="hub-auth-mode" data-auth-mode="register">Đăng ký (+1 quay)</button>
+          </div>
+          <form id="hub-auth-form" class="hub-auth-form">
+            <input id="auth-username" placeholder="Tên đăng nhập (3-32 ký tự, không dấu)" autocomplete="username" required>
+            <input id="auth-displayname" placeholder="Tên hiển thị (tùy chọn)" hidden>
+            <input id="auth-password" type="password" placeholder="Mật khẩu (tối thiểu 4 ký tự)" autocomplete="current-password" required>
+            <p id="auth-error" class="form-error" role="alert"></p>
+            <div class="hub-auth-actions">
+              <button type="submit" id="auth-submit-btn" class="gold-button payos-full-btn">Đăng nhập</button>
+            </div>
+          </form>
         </div>
       </div>
     </section>
