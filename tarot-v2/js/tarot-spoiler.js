@@ -25,9 +25,12 @@
     }
     function canAnimate() { return !disposed && visible && !document.hidden && !motion.matches && width > 0 && height > 0; }
     function schedule() { if (!frame && canAnimate()) frame = view.requestAnimationFrame(render); }
+    const ALPHA_BANDS = [0.22, 0.40, 0.58, 0.76, 0.92];
+    const buckets = [[], [], [], [], []];
     function paint(dt) {
       ctx.clearRect(0, 0, width, height); ctx.fillStyle = color;
       let alive = 0;
+      for (let b = 0; b < 5; b++) buckets[b].length = 0;
       for (const particle of particles) {
         particle.x += particle.vx * dt; particle.y += particle.vy * dt;
         if (revealed) particle.alpha = Math.max(0, particle.alpha - dt * 2.4);
@@ -40,8 +43,30 @@
         }
         if (particle.alpha <= 0) continue;
         alive++;
-        ctx.globalAlpha = particle.alpha; ctx.beginPath();
-        ctx.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2); ctx.fill();
+        const band = Math.min(4, Math.max(0, Math.floor(particle.alpha * 5)));
+        buckets[band].push(particle);
+      }
+      const canBatch = typeof ctx.moveTo === 'function';
+      for (let b = 0; b < 5; b++) {
+        const list = buckets[b];
+        if (!list.length) continue;
+        ctx.globalAlpha = ALPHA_BANDS[b];
+        if (canBatch) {
+          ctx.beginPath();
+          for (let i = 0; i < list.length; i++) {
+            const p = list[i];
+            ctx.moveTo(p.x + p.r, p.y);
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        } else {
+          for (let i = 0; i < list.length; i++) {
+            const p = list[i];
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       }
       ctx.globalAlpha = 1;
       return alive;

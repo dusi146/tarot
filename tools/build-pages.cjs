@@ -9,12 +9,12 @@ function build(out = path.join(root, '_site'), version = 'local') {
   if (!/^[a-zA-Z0-9._-]{1,80}$/.test(version)) throw new Error('Invalid public asset version.');
   fs.mkdirSync(out, { recursive: true });
   const source = path.join(root, 'tarot-v2');
-  const allowed = ['index.html', 'app.css', 'experience.css', 'js', 'images', 'fonts', 'vendor'];
+  const allowed = ['index.html', 'admin', 'app.css', 'experience.css', 'js', 'images', 'fonts', 'vendor'];
   for (const item of allowed) fs.cpSync(path.join(source, item), path.join(out, item), { recursive: true,
     filter: file => {
       if (path.relative(source, file).split(path.sep).some(part => part.startsWith('.'))) return false;
       if (fs.statSync(file).isDirectory()) return true;
-      const extensions = { js: /\.js$/, images: /\.(png|jpe?g|webp|svg|avif)$/, fonts: /\.(ttf|woff2?|css|txt|md)$/, vendor: /\.(js|txt|md)$/ };
+      const extensions = { js: /\.js$/, admin: /\.(html|css|js)$/, images: /\.(png|jpe?g|webp|svg|avif)$/, fonts: /\.(ttf|woff2?|css|txt|md)$/, vendor: /\.(js|txt|md)$/ };
       return !extensions[item] || extensions[item].test(file);
     } });
   fs.copyFileSync(path.join(root, 'CNAME'), path.join(out, 'CNAME'));

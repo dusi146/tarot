@@ -20,6 +20,8 @@
   <meta name="twitter:title" content="Ta Văn Rót — Một khoảng lặng cho bạn">
   <meta name="twitter:description" content="Một không gian tarot 3D để chậm lại, lắng nghe và tâm sự cùng Ta Văn Rót.">
   <meta name="twitter:image" content="https://tavanrot.online/images/share-preview.png">
+  <link rel="preload" href="fonts/v2-font-5.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/v2-font-2.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="fonts/atelier.css">
   <script src="vendor/three.r128.min.js"></script>
 
@@ -67,6 +69,24 @@
   <!-- Top Right Sanctuary Bar (Matches Reference) -->
   <div id="top-right-bar">
     <span class="sanctuary-tagline">Một khoảng lặng cho bạn</span>
+    <div class="hub-top-bar">
+      <button type="button" id="hub-top-account" class="hub-pill-btn" data-open-hub="wallet">
+        <span class="hub-dot"></span>
+        <span id="hub-top-label">Xem nhanh · 0 Token</span>
+      </button>
+      <button type="button" id="top-social-btn" class="hub-mini-chip social-nav-btn" data-open-social title="MXH của Rót">
+        <span>MXH Rót</span>
+        <span id="social-unread-badge" class="social-badge" hidden>0</span>
+      </button>
+      <button type="button" id="top-notif-btn" class="hub-mini-chip hub-icon-btn social-nav-btn" data-open-notifs title="Thông báo" aria-label="Thông báo">
+        <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5" />
+          <path d="M10 19a2 2 0 0 0 4 0" />
+        </svg>
+        <span id="notif-unread-badge" class="social-badge" hidden>0</span>
+      </button>
+      <button type="button" class="hub-mini-chip" data-open-hub="spin" title="Vòng quay may mắn">Vòng quay</button>
+    </div>
   </div>
 
   <!-- Spread Header UI (Shown in Act III: FAN) -->
@@ -205,7 +225,24 @@
       <p class="memory-note">Rót nhớ thông tin trên trình duyệt này. <button type="button" id="forget-profile">Quên thông tin</button></p>
     </div>
     <p id="form-error" class="form-error" role="alert"></p>
-    <button class="gold-button" type="submit" id="begin-reading">Bắt đầu trải bài <span aria-hidden="true">→</span></button>
+    <div class="payos-quota-bar">
+      <div class="payos-quota-info">
+        <span id="payos-quota-text" class="payos-quota-pill">0 Token · Xem nhanh</span>
+        <span id="payos-active-code" class="payos-code-tag" hidden></span>
+      </div>
+      <div class="payos-quota-actions">
+        <button type="button" class="payos-text-btn social-nav-btn" data-open-social>
+          <span>MXH Rót</span>
+          <span id="social-unread-badge-form" class="social-badge" hidden>0</span>
+        </button>
+        <button type="button" class="payos-text-btn social-nav-btn" data-open-notifs title="Thông báo">
+          <span>Thông báo</span>
+          <span id="notif-unread-badge-form" class="social-badge" hidden>0</span>
+        </button>
+        <button type="button" id="payos-open-btn" class="payos-buy-btn">Ví &amp; Tài khoản ✦</button>
+      </div>
+    </div>
+    <button class="gold-button" type="submit" id="begin-reading">Bắt đầu trải bài · 5 Token <span aria-hidden="true">→</span></button>
   </form>
   <p class="welcome-footnote">Trải bài mở một góc nhìn. Quyết định vẫn ở bạn.</p>
 </main>
@@ -217,12 +254,25 @@
       <p id="preview-notice" class="preview-notice" hidden>Bản xem thử. Lời giải và tâm sự được mô phỏng; không gửi dữ liệu ra ngoài.</p>
       <div id="reading-cards" class="reading-cards" aria-label="Các lá đã rút"></div>
       <div id="reading-loading" class="reading-loading" role="status"><span class="loader-ring"></span><p>Rót đang đọc những lá bài…</p></div>
+      <div id="vip-greeting-banner" class="tier-greeting-banner" hidden></div>
       <div id="reading-text" class="reading-text" aria-live="polite"></div>
       <button id="retry-reading" class="outline-button" type="button" hidden>Thử lại lời giải</button>
       <p id="sheet-status" class="field-note" aria-live="polite" hidden></p>
-      <section id="conversation" hidden><h3 id="conversation-title">Mình cùng gỡ thêm nhé</h3><p class="conversation-invitation">Nếu trải bài chưa gỡ hết điều bạn đang băn khoăn, cứ kể thêm cho Rót nghe nha. Mình cùng nhìn rõ câu chuyện của bạn, từng chút một.</p>
+      <section id="conversation" hidden><h3 id="conversation-title">Tâm sự gỡ mắc trải bài này</h3><p class="conversation-invitation">Có điều gì còn cấn hoặc chưa rõ trong các lá bài vừa rút, cứ hỏi thêm để gỡ mắc sâu hơn về trải bài này nha.</p>
         <div id="messages" class="messages" role="log" aria-live="polite"></div>
-        <form id="chat-form"><label class="sr-only" for="chat-input">Lời tâm sự của bạn</label><textarea id="chat-input" rows="2" maxlength="6000" placeholder="Bạn cứ kể, Rót nghe nè…" required></textarea><button class="gold-button" id="chat-send" type="submit">Gửi tâm sự</button></form>
+        <div id="chat-gate" class="chat-gate">
+          <div id="chat-gate-locked" class="chat-gate-box">
+            <div class="chat-gate-copy">
+              <strong>Tâm sự để gỡ mắc về trải bài này</strong>
+              <span id="chat-gate-desc">Mở khóa 3 câu hỏi gỡ mắc sâu hơn về trải bài này với 5 Token.</span>
+            </div>
+            <button type="button" id="chat-unlock-btn" class="gold-button">Mở khóa +3 câu · 5 Token</button>
+          </div>
+          <div id="chat-gate-active" class="chat-quota-status" hidden>
+            <span id="chat-remaining-badge">Còn 3 câu tâm sự gỡ mắc</span>
+          </div>
+        </div>
+        <form id="chat-form" hidden><label class="sr-only" for="chat-input">Câu hỏi gỡ mắc trải bài</label><textarea id="chat-input" rows="2" maxlength="6000" placeholder="Hỏi thêm để gỡ mắc về trải bài này…" required></textarea><button class="gold-button" id="chat-send" type="submit">Gửi tâm sự</button></form>
       </section>
       <section id="feedback-panel" hidden><h3>Lời giải có hữu ích với bạn?</h3><form id="feedback-form">
         <fieldset class="rating-picker"><legend class="sr-only">Đánh giá từ một đến năm sao</legend>
@@ -238,7 +288,7 @@
         <button type="button" class="outline-button" data-support>Cùng giữ góc nhỏ này sáng đèn <span aria-hidden="true">↗</span></button>
       </section>
     </div>
-    <footer class="sheet-footer"><button type="button" id="reading-support" class="outline-button" data-support>Ủng hộ Rót</button><button type="button" class="gold-button" data-restart>Trải bài mới</button></footer>
+    <footer class="sheet-footer"><button type="button" id="reading-share-btn" class="outline-button">Chia sẻ MXH Rót</button><button type="button" id="reading-support" class="outline-button" data-support>Ủng hộ Rót</button><button type="button" class="gold-button" data-restart>Trải bài mới</button></footer>
   </div>
 </dialog>
 <dialog id="support-modal" class="app-dialog" aria-labelledby="support-title"><div class="sheet-shell support-shell">
@@ -254,12 +304,313 @@
     <div class="donor-note"><span class="eyebrow">NHỮNG NGƯỜI BẠN ĐỒNG HÀNH</span><div id="top-donates" class="field-note">Cảm ơn vì đã giữ góc nhỏ này sáng đèn.</div></div>
   </div>
 </div></dialog>
+<dialog id="payos-modal" class="app-dialog" aria-labelledby="payos-title"><div class="sheet-shell support-shell">
+  <header class="sheet-header">
+    <div>
+      <span class="eyebrow" id="hub-header-mode">CHẾ ĐỘ XEM NHANH · 5 TOKEN = 5.000Đ</span>
+      <h2 id="payos-title" tabindex="-1">Ví Token <em id="hub-header-balance">0 Token</em></h2>
+    </div>
+    <button class="close-dialog" type="button" data-close="payos-modal" aria-label="Đóng trung tâm tài khoản"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+
+  <nav class="hub-tabs hub-tabs-4" role="tablist" aria-label="Tiện ích tài khoản">
+    <button type="button" class="hub-tab active" role="tab" data-hub-tab="wallet" aria-selected="true">Ví &amp; Nạp</button>
+    <button type="button" class="hub-tab" role="tab" data-hub-tab="spin" aria-selected="false">Vòng Quay</button>
+    <button type="button" class="hub-tab" role="tab" data-hub-tab="code" aria-selected="false">Code</button>
+    <button type="button" class="hub-tab" role="tab" data-hub-tab="history" aria-selected="false">Lịch Sử</button>
+  </nav>
+
+  <div class="sheet-scroll">
+    <!-- TAB 1: VÍ TOKEN & TÀI KHOẢN -->
+    <section id="hub-panel-wallet" class="hub-panel">
+      <div class="hub-account-card">
+        <div id="hub-guest-banner">
+          <div class="hub-account-row">
+            <div>
+              <strong>Chế độ Xem nhanh</strong>
+              <p class="field-note">Nạp 5.000đ / câu hỏi.</p>
+            </div>
+            <button type="button" id="hub-show-auth-btn" class="outline-button">Đăng nhập / Tạo TK</button>
+          </div>
+        </div>
+        <div id="hub-member-banner" hidden>
+          <div class="hub-account-row">
+            <div>
+              <strong id="hub-member-name">Thành viên</strong>
+              <p id="hub-member-tier-info" class="field-note">Đồng bộ đa thiết bị.</p>
+            </div>
+            <button type="button" id="hub-logout-btn" class="outline-button">Đăng xuất</button>
+          </div>
+        </div>
+
+        <div id="hub-auth-box" class="hub-auth-box" hidden>
+          <div class="hub-auth-switch">
+            <button type="button" class="hub-auth-mode active" data-auth-mode="login">Đăng nhập</button>
+            <button type="button" class="hub-auth-mode" data-auth-mode="register">Tạo tài khoản (+1 quay)</button>
+          </div>
+          <form id="hub-auth-form" class="hub-auth-form">
+            <input id="auth-username" placeholder="Tên đăng nhập (3-32 ký tự, không dấu)" autocomplete="username" required>
+            <input id="auth-displayname" placeholder="Tên hiển thị (tùy chọn)" hidden>
+            <input id="auth-password" type="password" placeholder="Mật khẩu (tối thiểu 4 ký tự)" autocomplete="current-password" required>
+            <p id="auth-error" class="form-error" role="alert"></p>
+            <div class="hub-auth-actions">
+              <button type="submit" id="auth-submit-btn" class="gold-button">Đăng nhập</button>
+              <button type="button" id="auth-cancel-btn" class="outline-button">Đóng</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="payos-step-select">
+        <div id="payos-guest-pkgs">
+          <div class="payos-pkg-card selected">
+            <div class="payos-pkg-top"><strong>Xem nhanh 1 câu hỏi · 5 Token</strong><span class="payos-price">5.000 đ</span></div>
+          </div>
+          <div class="hub-locked-card">
+            <div>
+              <strong>Nạp tự do, VIP &amp; VUA</strong>
+              <p class="field-note">Đăng nhập để nạp từ 2.000đ, nâng cấp VIP/VUA và lưu trải bài.</p>
+            </div>
+            <button type="button" id="hub-upgrade-auth-btn" class="outline-button">Tạo tài khoản</button>
+          </div>
+        </div>
+
+        <div id="payos-member-pkgs" hidden>
+          <div class="topup-amount-box">
+            <label for="payos-custom-amount">Nạp Token tự do (tối thiểu 2.000đ)</label>
+            <div class="topup-input-row">
+              <input id="payos-custom-amount" type="number" min="2000" max="50000000" step="1000" value="5000">
+              <span class="topup-unit">VNĐ</span>
+            </div>
+            <div class="topup-chips">
+              <button type="button" class="topup-chip" data-topup="2000">2.000đ</button>
+              <button type="button" class="topup-chip active" data-topup="5000">5.000đ</button>
+              <button type="button" class="topup-chip" data-topup="20000">20.000đ</button>
+              <button type="button" class="topup-chip" data-topup="50000">50.000đ <em>+1 quay</em></button>
+              <button type="button" class="topup-chip" data-topup="100000">100.000đ <em>+3 quay</em></button>
+              <button type="button" class="topup-chip" data-topup="200000">200.000đ <em>+7 quay</em></button>
+            </div>
+            <div class="topup-preview-summary">
+              <span id="topup-summary-tokens">Nhận: <strong>5 Token</strong></span>
+              <span id="topup-summary-bonus" class="topup-bonus-pill" hidden>+1 lượt Vòng quay</span>
+            </div>
+          </div>
+
+          <div class="tier-offers-grid">
+            <div class="tier-offer-card vip-offer">
+              <div class="tier-offer-head">
+                <span class="badge-vip"><svg class="tier-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.2 8.6 22 9.6 17 14.5 18.2 21.5 12 18.1 5.8 21.5 7 14.5 2 9.6 8.8 8.6 12 2"/></svg> VIP</span>
+                <strong>99.000 đ <small>/ 30 ngày</small></strong>
+              </div>
+              <ul class="tier-perks">
+                <li>+10 lượt Vòng quay may mắn</li>
+                <li>Huy hiệu VIP ánh vàng sau tên</li>
+                <li>Lời chào VIP riêng mỗi trải bài</li>
+              </ul>
+              <button type="button" id="buy-vip-btn" class="outline-button payos-full-btn">Nạp VIP · 99.000đ</button>
+            </div>
+            <div class="tier-offer-card king-offer">
+              <div class="tier-offer-head">
+                <span class="badge-king"><svg class="tier-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18"/><path d="M4 15 2.8 7.5 8 11l4-6 4 6 5.2-3.5L20 15H4Z"/></svg> VUA</span>
+                <strong>499.000 đ <small>/ 30 ngày</small></strong>
+              </div>
+              <ul class="tier-perks">
+                <li>+50 lượt quay &amp; +999 Token</li>
+                <li>Danh hiệu VUA hoàng kim trước tên</li>
+                <li>Khung đăng bài &amp; bình luận phát sáng</li>
+              </ul>
+              <button type="button" id="buy-king-btn" class="gold-button payos-full-btn">Lên VUA · 499.000đ</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="payos-create-btn" class="gold-button payos-full-btn">Tạo mã VietQR thanh toán →</button>
+      </div>
+
+      <div id="payos-step-qr" hidden>
+        <div class="payos-qr-wrap">
+          <div class="payos-qr-box">
+            <img id="payos-qr-img" src="" alt="Mã VietQR thanh toán PayOS" width="240" height="240">
+          </div>
+          <div class="payos-order-meta">
+            <div><span>Nội dung nạp</span><strong id="payos-order-pkg"></strong></div>
+            <div><span>Chủ tài khoản</span><strong id="payos-order-owner" class="payos-gold">—</strong></div>
+            <div><span>Ngân hàng</span><strong id="payos-order-bank">—</strong></div>
+            <div><span>Số tài khoản</span><span><strong id="payos-order-account">—</strong> <button type="button" id="payos-copy-account" class="payos-text-btn" hidden>Sao chép</button></span></div>
+            <div><span>Số tiền</span><strong id="payos-order-amount" class="payos-gold"></strong></div>
+            <div><span>Nội dung CK</span><span><strong id="payos-order-content"></strong> <button type="button" id="payos-copy-content" class="payos-text-btn">Sao chép</button></span></div>
+            <div><span>Hiệu lực</span><strong id="payos-countdown">10:00</strong></div>
+          </div>
+        </div>
+        <p id="payos-verify-tip" class="payos-verify-tip" hidden>Kiểm tra đúng tên người nhận <strong id="payos-verify-name"></strong> trên app ngân hàng trước khi bấm chuyển.</p>
+        <p id="payos-poll-status" class="payos-poll-line"><span class="payos-dot"></span> Đang chờ hệ thống PayOS xác nhận tự động…</p>
+        <p id="payos-demo-note" class="preview-notice" hidden>Khung minh họa (?preview=1) · Bấm nút bên dưới để hoàn tất.</p>
+        <div class="payos-qr-actions">
+          <button type="button" id="payos-check-now" class="gold-button payos-full-btn" hidden>Tôi đã chuyển khoản — Kiểm tra ngay</button>
+          <a id="payos-checkout-link" class="outline-button payos-full-btn" href="#" target="_blank" rel="noopener noreferrer" hidden>Mở trang thanh toán PayOS ↗</a>
+          <button type="button" id="payos-sim-paid" class="gold-button payos-full-btn" hidden>✦ Xác nhận thanh toán mô phỏng</button>
+          <button type="button" id="payos-back-btn" class="outline-button">← Chọn lại mức nạp</button>
+        </div>
+      </div>
+
+      <div id="payos-step-done" hidden>
+        <div class="payos-success-box">
+          <span class="payos-check">✦</span>
+          <h3>Thanh toán thành công!</h3>
+          <p id="payos-issued-summary"></p>
+          <button type="button" id="payos-done-btn" class="gold-button payos-full-btn">Tiếp tục ngay →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VÒNG QUAY MAY MẮN -->
+    <section id="hub-panel-spin" class="hub-panel" hidden>
+      <div class="hub-auth-gate" data-requires-auth hidden>
+        <p>Đăng nhập hoặc tạo tài khoản để nhận ngay <strong>1 lượt quay miễn phí</strong> và tham gia Vòng quay may mắn.</p>
+        <button type="button" class="gold-button" data-go-auth>Đăng nhập / Tạo tài khoản</button>
+      </div>
+      <div data-member-only class="spin-arena">
+        <div class="spin-wheel-wrap">
+          <div class="spin-pointer" aria-hidden="true">▼</div>
+          <canvas id="spin-canvas" width="320" height="320"></canvas>
+        </div>
+        <div class="spin-controls">
+          <button type="button" id="spin-go-btn" class="gold-button payos-full-btn">Quay ngay · 5 Token ✦</button>
+          <p id="spin-result-text" class="spin-result-text" aria-live="polite">Chạm để thử vận may cùng Rót!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NHẬP CODE -->
+    <section id="hub-panel-code" class="hub-panel" hidden>
+      <div class="hub-auth-gate" data-requires-auth hidden>
+        <p>Đăng nhập để nhập mã quà tặng và nhận Token vào ví đồng bộ.</p>
+        <button type="button" class="gold-button" data-go-auth>Đăng nhập / Tạo tài khoản</button>
+      </div>
+      <div data-member-only>
+        <span class="eyebrow">QUÀ TẶNG TOKEN</span>
+        <h3>Nhập mã quà tặng</h3>
+        <form id="payos-redeem-form" class="payos-redeem-form">
+          <input id="payos-redeem-input" placeholder="Nhập mã quà tặng…" maxlength="32" autocomplete="off" required>
+          <button type="submit" id="redeem-submit-btn" class="gold-button">Nhận Token</button>
+        </form>
+        <p id="payos-code-status" class="field-note"></p>
+      </div>
+    </section>
+
+    <!-- TAB 4: LỊCH SỬ TRẢI BÀI -->
+    <section id="hub-panel-history" class="hub-panel" hidden>
+      <div class="hub-auth-gate" data-requires-auth hidden>
+        <p>Tạo tài khoản để lưu 3 trải bài gần nhất hoặc lưu vĩnh viễn đồng bộ trên mọi thiết bị.</p>
+        <button type="button" class="gold-button" data-go-auth>Đăng nhập / Tạo tài khoản</button>
+      </div>
+      <div data-member-only>
+        <div class="history-head">
+          <div>
+            <span class="eyebrow">ĐỒNG BỘ THEO TÀI KHOẢN</span>
+            <h3>Trải bài của bạn</h3>
+            <p class="field-note">Giữ <strong>3 bài gần nhất</strong> · Bấm <em>Lưu vĩnh viễn</em> hoặc <em>Chia sẻ MXH</em> tùy thích.</p>
+          </div>
+        </div>
+        <div id="hub-history-list" class="hub-history-list"></div>
+      </div>
+    </section>
+  </div>
+</div></dialog>
+
+<!-- MXH CỦA RÓT (TÁCH RIÊNG HOÀN TOÀN) -->
+<dialog id="social-modal" class="app-dialog" aria-labelledby="social-modal-title"><div class="sheet-shell support-shell">
+  <header class="sheet-header">
+    <div>
+      <span class="eyebrow">CỘNG ĐỒNG TA VĂN RÓT</span>
+      <h2 id="social-modal-title" tabindex="-1">MXH <em>của Rót</em></h2>
+    </div>
+    <div class="social-header-right">
+      <button type="button" id="social-new-post-btn" class="gold-button social-plus-btn" title="Đăng bài mới">+</button>
+      <button class="close-dialog" type="button" data-close="social-modal" aria-label="Đóng MXH Rót"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+  </header>
+  <div class="sheet-scroll">
+    <div class="social-top-bar">
+      <div class="social-filter-tabs">
+        <button type="button" id="social-filter-all" class="hub-tab active">Bảng tin</button>
+        <button type="button" id="social-filter-mine" class="hub-tab">Bài của tôi</button>
+      </div>
+      <div class="social-top-actions">
+        <button type="button" id="social-mark-all-btn" class="outline-button" hidden>Đã đọc hết</button>
+        <button type="button" id="social-refresh-btn" class="outline-button">Làm mới</button>
+      </div>
+    </div>
+    <div id="hub-social-feed" class="hub-social-feed"></div>
+  </div>
+</div></dialog>
+
+<!-- CỬA SỔ ĐĂNG / CHIA SẺ BÀI LÊN MXH RÓT -->
+<dialog id="share-compose-modal" class="app-dialog" aria-labelledby="share-compose-title"><div class="sheet-shell support-shell">
+  <header class="sheet-header">
+    <div>
+      <span class="eyebrow">MXH RÓT</span>
+      <h2 id="share-compose-title" tabindex="-1">Đăng bài <em>chia sẻ</em></h2>
+    </div>
+    <button class="close-dialog" type="button" data-close="share-compose-modal" aria-label="Đóng đăng bài"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="sheet-scroll">
+    <form id="share-compose-form" class="share-compose-form">
+      <div id="compose-source-switch" class="hub-auth-switch" hidden>
+        <button type="button" class="hub-auth-mode active" data-compose-source="free">Viết bài tự do</button>
+        <button type="button" class="hub-auth-mode" data-compose-source="history">Chọn từ lịch sử trải</button>
+      </div>
+
+      <div id="compose-history-picker" hidden>
+        <label for="compose-history-select">Chọn trải bài đã lưu</label>
+        <select id="compose-history-select"></select>
+      </div>
+
+      <label for="share-title-input">Tiêu đề bài đăng</label>
+      <input id="share-title-input" maxlength="140" placeholder="Nhập tiêu đề bài viết…">
+
+      <div id="compose-free-body" hidden>
+        <label for="share-free-textarea">Nội dung bài viết</label>
+        <textarea id="share-free-textarea" rows="4" maxlength="4000" placeholder="Chia sẻ suy nghĩ hoặc câu chuyện của bạn…"></textarea>
+      </div>
+
+      <fieldset id="compose-reading-modes" class="share-mode-picker">
+        <legend>Hiển thị trải bài</legend>
+        <label class="share-mode-opt"><input type="radio" name="shareMode" value="all" checked><span><strong>Chia sẻ tất cả</strong><small>Diễn giải các lá + Góc nhìn chung + Phán đoán (làm mờ)</small></span></label>
+        <label class="share-mode-opt"><input type="radio" name="shareMode" value="prediction"><span><strong>Chỉ chia sẻ Phán đoán</strong><small>Chỉ hiện phần Phán đoán với hiệu ứng làm mờ</small></span></label>
+      </fieldset>
+
+      <div id="share-preview-box" class="share-preview-box">
+        <span class="eyebrow">XEM TRƯỚC NỘI DUNG</span>
+        <p id="share-preview-question" class="share-preview-q"></p>
+        <div id="share-preview-body" class="share-preview-body"></div>
+      </div>
+
+      <button type="submit" id="share-publish-btn" class="gold-button payos-full-btn">Đăng lên MXH Rót ✦</button>
+    </form>
+  </div>
+</div></dialog>
+
+<!-- THÔNG BÁO HỆ THỐNG & TƯƠNG TÁC -->
+<dialog id="notif-modal" class="app-dialog" aria-labelledby="notif-modal-title"><div class="sheet-shell support-shell">
+  <header class="sheet-header">
+    <div>
+      <span class="eyebrow">THÔNG BÁO</span>
+      <h2 id="notif-modal-title" tabindex="-1">Tin nhắn <em>từ Rót</em></h2>
+    </div>
+    <button class="close-dialog" type="button" data-close="notif-modal" aria-label="Đóng thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="sheet-scroll">
+    <div id="notif-list" class="notif-list"></div>
+  </div>
+</div></dialog>
 <div id="toast" class="app-toast" role="status" aria-live="polite"></div>
 <div id="modal-shade" aria-hidden="true"></div>
 
   <script src="js/tarot-return.js" defer></script>
   <script src="js/engine.js" defer></script>
 <script src="js/tarot-spoiler.js" defer></script>
+<script src="js/tarot-payos.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

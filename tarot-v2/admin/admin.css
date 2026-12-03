@@ -1,0 +1,50 @@
+:root{--bg:#080e20;--card:rgba(19,25,48,.88);--gold:#e2c285;--bright:#f8e5b8;--text:#f4efe6;--muted:rgba(244,239,230,.64);--border:rgba(226,194,133,.22)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 10%,#172042,#060b18 70%);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px}
+[hidden]{display:none!important}
+.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--gold);font-weight:700;display:block;margin-bottom:4px}
+.muted{color:var(--muted);font-size:13px;margin:6px 0 0}
+.error{color:#ffb4a2;font-size:13px;min-height:18px;margin:0}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(420px,100%);padding:28px;display:grid;gap:14px}
+.back-link{color:var(--gold);text-decoration:none;font-size:13px;text-align:center}
+.app-shell{max-width:1160px;margin:0 auto;padding:24px 18px 60px;display:grid;gap:18px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar h1,.login-card h1{margin:0;font-size:26px;color:var(--bright)}
+.topbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+.stack{display:grid;gap:10px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:center}
+input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(7,11,26,.85);color:var(--text);font:inherit}
+.btn{padding:9px 15px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--bright);cursor:pointer;font:inherit;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.gold{background:linear-gradient(120deg,#e2c285,#f8e5b8);color:#14121d;border-color:transparent}
+.btn.outline:hover{background:rgba(226,194,133,.14)}
+.btn.danger{border-color:rgba(255,140,120,.4);color:#ffb4a2}
+.btn.sm{padding:5px 11px;font-size:12px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.kpi span{font-size:11px;color:var(--muted);display:block}
+.kpi strong{font-size:22px;color:var(--bright);display:block;margin-top:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px}
+.tab{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;font:inherit;font-weight:600}
+.tab.active{background:rgba(226,194,133,.16);color:var(--bright);border-color:var(--gold)}
+.tab-panel{display:grid;gap:14px}
+.list-grid{display:grid;gap:10px}
+.item-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.item-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(226,194,133,.14);color:var(--bright)}
+.pill.vip{background:#e2c285;color:#14121d}
+.pill.king{background:linear-gradient(90deg,#ffd86f,#ff9f43);color:#191003}
+.pill.paid{background:rgba(155,231,196,.18);color:#9be7c4}
+.pill.ban{background:rgba(229,72,77,.2);color:#ffb4a2}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#151c36;border:1px solid var(--gold);color:var(--bright);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:640px){
+  .row-2{grid-template-columns:1fr}
+  .app-shell{padding:16px 12px 48px}
+  .tabs{flex-wrap:wrap;gap:6px;padding-bottom:10px}
+  .tab{white-space:nowrap;padding:7px 11px;font-size:12px}
+  .btn.sm{min-height:34px;padding:6px 12px}
+}

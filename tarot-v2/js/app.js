@@ -13,8 +13,8 @@
   Object.values(spreads).forEach(spread => { spread.slots = spread.slots.map(title => ({ title })); });
   const profile = window.TarotProfile.create(() => localStorage);
   const ai = window.TarotAI.create({ endpoint: window.TAROT_SHEETS_CONFIG.endpoint });
-  let version = 0, readingPending = false, chatPending = false, sheetSession = null, feedbackPending = false, nudged = false;
-  let state = { userName: '', userGender: '', userQuestion: '', userVibe: 'rot', dob: {}, zodiac: '', activeSpread: spreads.time, selectedCards: [], readingResult: '', followupHistory: [] };
+  let version = 0, readingPending = false, chatPending = false, sheetSession = null, feedbackPending = false, nudged = false, authPending = false;
+  let state = { userName: '', userGender: '', userQuestion: '', userVibe: 'rot', dob: {}, zodiac: '', activeSpread: spreads.time, selectedCards: [], readingResult: '', followupHistory: [], readingGrantId: null, savedReadingId: null, chatRemaining: 0 };
   let ready = false, optionsAnimation = null, toastTimer, restarting = false, readingRetryTimer;
   const picked = name => document.querySelector('input[name="' + name + '"]:checked')?.value;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -60,8 +60,11 @@
   });
   function clearSession() {
     clearTimeout(readingRetryTimer); $('retry-reading').disabled = false; $('retry-reading').textContent = 'Thử lại lời giải';
+    if ($('reading-share-btn')) $('reading-share-btn').hidden = true;
+    if ($('vip-greeting-banner')) { $('vip-greeting-banner').hidden = true; $('vip-greeting-banner').textContent = ''; }
     version++; readingPending = chatPending = feedbackPending = false; sheetSession = null; nudged = false;
     state.readingResult = ''; state.selectedCards = []; state.followupHistory = [];
+    state.readingGrantId = null; state.savedReadingId = null; state.chatRemaining = 0;
     window.TarotSpoiler?.destroy($('reading-text'));
     $('reading-text').textContent = ''; $('messages').textContent = ''; $('chat-input').value = '';
     $('reading-loading').hidden = false; $('retry-reading').hidden = true;
@@ -83,17 +86,25 @@
       clearSession(); state.userQuestion = ''; $('question').value = '';
     } finally { restarting = false; }
   }
-  $('intent-form').addEventListener('submit', event => {
-    event.preventDefault(); if (!ready || restarting || document.body.dataset.act !== 'HOME') return;
+  $('intent-form').addEventListener('submit', async event => {
+    event.preventDefault(); if (!ready || restarting || authPending || document.body.dataset.act !== 'HOME') return;
     const value = getProfile(), dob = value.dob, anyDate = dob.day || dob.month || dob.year;
     if (anyDate && (!dob.day || !dob.month || !dob.year || !persona.validDate(dob.day, dob.month, dob.year))) {
       $('form-error').textContent = 'Bạn nhập đủ ngày, tháng, năm sinh hợp lệ hoặc để trống cả ba nhé.'; return;
     }
     const question = $('question').value.trim();
     if (!question) { $('form-error').textContent = 'Bạn để lại một câu hỏi để Rót hiểu điều bạn đang nghĩ nhé.'; $('question').focus(); return; }
+    if (window.TarotHub) {
+      authPending = true;
+      let canStart = false;
+      try { canStart = await window.TarotHub.checkReading(); }
+      finally { authPending = false; }
+      if (!canStart) return;
+    }
     clearSession();
     state = { userName: value.name.trim(), userGender: value.gender, userQuestion: question, userVibe: value.vibe, dob, zodiac: persona.zodiac(dob.day, dob.month, dob.year),
-      activeSpread: spreads[value.spread], selectedCards: [], readingResult: '', followupHistory: [] };
+      activeSpread: spreads[value.spread], selectedCards: [], readingResult: '', followupHistory: [],
+      readingGrantId: null, savedReadingId: null, chatRemaining: 0 };
     $('form-error').textContent = ''; profile.save(value); engine.start(state.activeSpread);
   });
   function onStage(event) {
@@ -197,9 +208,9 @@
     const name = persona.tone(state.userVibe).label, english = state.userVibe === 'rost';
     $('reader-eyebrow').textContent = english ? 'A PERSPECTIVE FROM ROST' : 'GÓC NHÌN TỪ ' + name.toUpperCase();
     $('reading-loading').querySelector('p').textContent = english ? 'Rost is reading your cards…' : name + ' đang đọc những lá bài…';
-    $('conversation-title').textContent = english ? 'Let’s talk it through' : 'Mình cùng gỡ thêm nhé';
-    document.querySelector('.conversation-invitation').textContent = english ? 'If the reading left something on your mind, tell Rost a little more. We can make sense of it together, one detail at a time.' : 'Nếu trải bài chưa gỡ hết điều bạn đang băn khoăn, cứ kể thêm cho ' + name + ' nghe nha. Mình cùng nhìn rõ câu chuyện của bạn, từng chút một.';
-    $('chat-input').placeholder = english ? 'Tell me what’s on your mind…' : 'Bạn cứ kể, ' + name + ' nghe nè…';
+    $('conversation-title').textContent = english ? 'Clarify this spread' : 'Tâm sự gỡ mắc trải bài này';
+    document.querySelector('.conversation-invitation').textContent = english ? 'Ask follow-up questions to unpack the cards you drew in this reading.' : 'Có điều gì còn cấn hoặc chưa rõ trong các lá bài vừa rút, cứ hỏi thêm để ' + name + ' gỡ mắc sâu hơn về trải bài này nha.';
+    $('chat-input').placeholder = english ? 'Ask about this reading…' : 'Hỏi thêm để gỡ mắc về trải bài này…';
     $('chat-input').lang = english ? 'en' : 'vi';
     $('chat-send').textContent = english ? 'Send message' : 'Gửi tâm sự';
   }
@@ -214,6 +225,32 @@
     button.textContent = remaining > 0 ? 'Thử lại sau ' + remaining + ' giây' : 'Thử lại lời giải';
     if (remaining > 0 && $('reading-modal').open) readingRetryTimer = setTimeout(updateReadingRetry, 1000);
   }
+  function syncChatGate() {
+    if (!window.TarotHub) return;
+    const left = Math.max(0, Number(state.chatRemaining) || 0);
+    const lockedBox = $('chat-gate-locked'), activeBox = $('chat-gate-active'), form = $('chat-form'), badge = $('chat-remaining-badge');
+    if (lockedBox) lockedBox.hidden = left > 0;
+    if (activeBox) activeBox.hidden = left <= 0;
+    if (form) form.hidden = left <= 0;
+    if (badge) badge.textContent = state.userVibe === 'rost' ? `${left} follow-up turns remaining` : `Còn ${left} câu tâm sự`;
+    const desc = $('chat-gate-desc');
+    if (desc) {
+      const name = persona.tone(state.userVibe).label;
+      desc.textContent = state.userVibe === 'rost'
+        ? 'Unlock 3 follow-up questions for this reading with 5 Tokens (5,000đ).'
+        : `Mở khóa 3 câu hỏi tâm sự thêm cùng ${name} với 5 Token (5.000đ).`;
+    }
+  }
+  async function unlockChatFromModal() {
+    if (!window.TarotHub) return;
+    const res = await window.TarotHub.authorizeChat(state.savedReadingId);
+    if (!res?.ok) return;
+    state.chatRemaining = res.chatRemaining != null ? res.chatRemaining : (state.chatRemaining || 0) + 3;
+    syncChatGate();
+    $('chat-input')?.focus();
+  }
+  $('chat-unlock-btn')?.addEventListener('click', unlockChatFromModal);
+
   async function requestReading() {
     if (readingPending || state.readingResult || !state.selectedCards.every(card => card.isFlipped)) return;
     const remaining = preview ? 0 : ai.retryAfter();
@@ -222,21 +259,44 @@
       $('reading-text').textContent = 'Rót đang tạm bận. Các lá bài vẫn được giữ; bạn thử lại sau khoảng ' + remaining + ' giây nhé.';
       updateReadingRetry(); return;
     }
+    if (window.TarotHub && !state.readingGrantId) {
+      const canStart = await window.TarotHub.checkReading();
+      if (!canStart) return;
+    }
     clearTimeout(readingRetryTimer);
     readingPending = true; const requestVersion = version;
     $('reading-loading').hidden = false; $('retry-reading').hidden = true; $('reading-text').textContent = '';
+    if ($('vip-greeting-banner')) $('vip-greeting-banner').hidden = true;
     let session = null;
     try {
       const response = preview ? (await wait(500), { text: demoReading(), provider: 'preview', model: 'minh họa' }) : await ai.readResult(state);
       const result = response.text;
       reading.assertComplete(result, state);
       if (requestVersion !== version) return;
+
+      // Chỉ trừ 5 Token KHI ĐÃ CÓ CÂU TRẢ LỜI HOÀN CHỈNH TỪ AI
+      if (window.TarotHub && !state.readingGrantId) {
+        const billed = await window.TarotHub.chargeReading();
+        if (!billed?.ok) {
+          $('reading-text').textContent = 'Số dư Token không đủ để hiển thị lời giải. Vui lòng nạp thêm rồi bấm Thử lại lời giải.';
+          updateReadingRetry();
+          return;
+        }
+        state.readingGrantId = billed.grantId || 'billed';
+      }
+
       session = preview ? null : window.TarotSheets.begin(logProfile(response));
       state.readingResult = result; sheetSession = session;
+      window.TarotHub?.renderTierGreeting($('vip-greeting-banner'), state);
       window.TarotSpoiler?.destroy($('reading-text'));
       reading.render($('reading-text'), result, state, document);
       window.TarotSpoiler?.init($('reading-text'));
       $('conversation').hidden = $('feedback-panel').hidden = false;
+      if ($('reading-share-btn')) $('reading-share-btn').hidden = false;
+      syncChatGate();
+      window.TarotHub?.saveReading(state).then(saved => {
+        if (requestVersion === version && saved?.id) state.savedReadingId = saved.id;
+      }).catch(() => {});
       if (session) session.record(result, 'Thành công').catch(() => {
         if (requestVersion === version) {
           $('sheet-status').hidden = false;
@@ -262,6 +322,7 @@
   function message(text, role) { const element = document.createElement('div'); element.className = 'message ' + role; element.textContent = text; $('messages').appendChild(element); return element; }
   $('chat-form').addEventListener('submit', async event => {
     event.preventDefault(); if (chatPending || !state.readingResult) return;
+    if (window.TarotHub && (state.chatRemaining || 0) <= 0) { syncChatGate(); return; }
     const remaining = preview ? 0 : ai.retryAfter();
     if (remaining > 0) { toast('Rót đang tạm bận. Bạn thử lại sau ' + remaining + ' giây nhé.'); return; }
     const text = $('chat-input').value.trim(); if (!text) return;
@@ -275,6 +336,11 @@
       if (requestVersion !== version) return;
       pending.className = 'message assistant'; window.TarotChat.render(pending, answer, document);
       state.followupHistory = [...history, { role: 'model', text: answer }];
+      if (window.TarotHub) {
+        state.chatRemaining = Math.max(0, (state.chatRemaining || 0) - 1);
+        syncChatGate();
+        window.TarotHub.recordChatTurn(state).catch(() => {});
+      }
       const turns = state.followupHistory.filter(item => item.role === 'model').length;
       if (turns === 3 && !nudged) {
         nudged = true; const nudge = document.createElement('aside'); nudge.className = 'support-nudge';
@@ -322,6 +388,10 @@
     } catch { $('top-donates').textContent = 'Cảm ơn bạn đã giữ góc nhỏ này sáng đèn.'; }
   }
   $('open-support').addEventListener('click', support); document.querySelectorAll('[data-support]').forEach(button => button.addEventListener('click', support));
+  $('reading-share-btn')?.addEventListener('click', () => {
+    if (!state.readingResult) return;
+    window.TarotHub?.shareReading(state);
+  });
   $('share-rot').addEventListener('click', async () => {
     const url = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'https://tavanrot.online/' : location.origin + location.pathname;
     try {
@@ -329,4 +399,60 @@
       else { await navigator.clipboard.writeText(url); toast('Đã sao chép link. Bạn gửi đến người mình nghĩ tới nha.'); }
     } catch (error) { if (error.name !== 'AbortError') toast('Bạn có thể chia sẻ link: ' + url); }
   });
+
+  async function openSavedReading(record) {
+    if (!record || restarting) return;
+    await closeDialog($('payos-modal'));
+    clearSession();
+    const spread = spreads[record.spreadId] || spreads.time;
+    const cards = (record.cards || []).map((item, idx) => {
+      const found = (window.TAROT_CARDS || []).find(c => c.id === item.id) || {
+        id: item.id, name: item.name, viName: item.viName, numeral: item.numeral || '', image: item.image || '', meaning: '', revMeaning: ''
+      };
+      return {
+        data: found,
+        isReversed: Boolean(item.reversed),
+        isFlipped: true,
+        slotTitle: item.slotTitle || spread.slots[idx]?.title || '',
+        image: 'images/' + (found.image || item.image || '')
+      };
+    });
+    state = {
+      userName: '', userGender: '', userQuestion: record.question || '',
+      userVibe: record.vibe || 'rot', dob: {}, zodiac: '',
+      activeSpread: spread, selectedCards: cards,
+      readingResult: record.readingResult || '',
+      followupHistory: Array.isArray(record.followupHistory) ? record.followupHistory.slice() : [],
+      readingGrantId: 'saved', savedReadingId: record.id,
+      chatRemaining: Number(record.chatRemaining) || 0
+    };
+    syncReaderUI();
+    $('reading-title').textContent = state.userQuestion;
+    $('preview-notice').hidden = !preview;
+    $('reading-loading').hidden = true;
+    $('retry-reading').hidden = true;
+    renderSelectedCards();
+    window.TarotHub?.renderTierGreeting($('vip-greeting-banner'), state);
+    window.TarotSpoiler?.destroy($('reading-text'));
+    reading.render($('reading-text'), state.readingResult, state, document);
+    window.TarotSpoiler?.init($('reading-text'));
+    $('conversation').hidden = false;
+    $('feedback-panel').hidden = true;
+    if ($('reading-share-btn')) $('reading-share-btn').hidden = false;
+    for (const turn of state.followupHistory) {
+      const el = message(turn.text, turn.role === 'user' ? 'user' : 'assistant');
+      if (turn.role !== 'user') window.TarotChat.render(el, turn.text, document);
+    }
+    syncChatGate();
+    showDialog('reading-modal');
+    document.querySelector('#reading-modal .sheet-scroll').scrollTop = 0;
+  }
+
+  window.TarotAppBridge = {
+    showDialog,
+    closeDialog,
+    openSavedReading,
+    syncChatGate,
+    submitIntentForm: () => $('intent-form')?.requestSubmit()
+  };
 })();

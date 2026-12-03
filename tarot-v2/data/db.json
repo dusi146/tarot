@@ -1,0 +1,404 @@
+{
+  "members": {
+    "pdt146": {
+      "username": "pdt146",
+      "displayName": "duvansi",
+      "salt": "b844605450cfeca14f8df7870e1e8207",
+      "passwordHash": "ee5cb69fd1eeb040003a25df9f7667dea9c44c976749cee21c298b0d994cf66e",
+      "tokens": 18,
+      "usedCodes": [
+        "VIPTEST"
+      ],
+      "createdAt": "2026-12-03T06:17:41.959Z",
+      "seenSocialIds": [
+        "post_2c1db3497cbea92a",
+        "post_5b73e66a258cb24e"
+      ],
+      "kingUntil": 1798874284204,
+      "notifications": [
+        {
+          "id": "nt_8bc3cca43c54",
+          "title": "Cấp quyền VUA",
+          "text": "Admin đã kích hoạt danh hiệu VUA 30 ngày cho bạn!",
+          "type": "king",
+          "read": true,
+          "createdAt": "2026-12-03T07:18:04.204Z"
+        }
+      ],
+      "readBroadcastIds": []
+    },
+    "dusi146": {
+      "username": "dusi146",
+      "displayName": "dusi",
+      "salt": "750be7cb45823a0298dd6d354e99e2b8",
+      "passwordHash": "9a30db5a5ac41b7b88e66648c2bb401067ea882f65afc4d8df34650e26cbc50d",
+      "tokens": 0,
+      "freeSpins": 0,
+      "welcomedSpin": true,
+      "usedCodes": [],
+      "createdAt": "2026-12-03T06:34:03.752Z",
+      "seenSocialIds": [
+        "post_2c1db3497cbea92a",
+        "post_5b73e66a258cb24e"
+      ],
+      "vipUntil": 1798874312408,
+      "notifications": [
+        {
+          "id": "nt_69a6fc675cb7",
+          "title": "Cấp quyền VIP",
+          "text": "Admin đã kích hoạt danh hiệu VIP 30 ngày cho bạn!",
+          "type": "vip",
+          "read": true,
+          "createdAt": "2026-12-03T07:18:32.408Z"
+        }
+      ],
+      "readBroadcastIds": []
+    }
+  },
+  "sessions": {
+    "8acd16a81fe4666cfc6c02a57df26b4e54a8b7989b5868fc": {
+      "username": "pdt146",
+      "expiresAt": 1798870919870
+    },
+    "f5e8a60523219647250a6cc318a21749a675bd580d0dbcb6": {
+      "username": "dusi146",
+      "expiresAt": 1798871643753
+    }
+  },
+  "guests": {},
+  "orders": {
+    "280689962": {
+      "orderCode": "280689962",
+      "mode": "member",
+      "username": "dusi146",
+      "guestId": null,
+      "tokens": 5,
+      "bonusSpins": 0,
+      "amount": 5000,
+      "status": "PAID",
+      "credited": true,
+      "createdAt": "2026-12-03T06:51:30.656Z",
+      "paidAt": "2026-12-03T06:52:03.277Z"
+    },
+    "282070208": {
+      "orderCode": "282070208",
+      "mode": "member",
+      "username": "dusi146",
+      "guestId": null,
+      "packageId": "king499",
+      "pkgLabel": "Gói VUA 1 Tháng (+50 Vòng quay · +999 Token)",
+      "tokens": 999,
+      "bonusSpins": 50,
+      "grantTier": "king",
+      "days": 30,
+      "amount": 499000,
+      "status": "CANCELLED",
+      "credited": false,
+      "createdAt": "2026-12-03T07:14:30.835Z"
+    }
+  },
+  "grants": {
+    "gr_3123c16c2d535140e6b2": {
+      "grantId": "gr_3123c16c2d535140e6b2",
+      "purpose": "reading",
+      "ownerType": "member",
+      "ownerId": "pdt146",
+      "amount": 5,
+      "refunded": false,
+      "createdAt": "2026-12-03T06:20:05.723Z"
+    },
+    "gr_6a6c4e2d8570ff80eeb9": {
+      "grantId": "gr_6a6c4e2d8570ff80eeb9",
+      "purpose": "chat",
+      "ownerType": "member",
+      "ownerId": "pdt146",
+      "amount": 5,
+      "refunded": false,
+      "createdAt": "2026-12-03T06:21:07.830Z"
+    },
+    "gr_043d9b3afeba3a8a54c2": {
+      "grantId": "gr_043d9b3afeba3a8a54c2",
+      "purpose": "reading",
+      "ownerType": "member",
+      "ownerId": "dusi146",
+      "amount": 5,
+      "refunded": false,
+      "createdAt": "2026-12-03T06:50:28.973Z"
+    },
+    "gr_0b489d76a58088e1bf69": {
+      "grantId": "gr_0b489d76a58088e1bf69",
+      "purpose": "reading",
+      "ownerType": "member",
+      "ownerId": "dusi146",
+      "amount": 5,
+      "refunded": false,
+      "createdAt": "2026-12-03T06:55:34.287Z"
+    }
+  },
+  "promoCodes": {
+    "ROT5TOKEN": {
+      "code": "ROT5TOKEN",
+      "tokens": 5,
+      "note": "Quà trải nghiệm 5 Token"
+    },
+    "CHAO2026": {
+      "code": "CHAO2026",
+      "tokens": 10,
+      "note": "Quà chào bạn mới 10 Token"
+    },
+    "VIPTEST": {
+      "code": "VIPTEST",
+      "tokens": 25,
+      "note": "Mã thử nghiệm 25 Token"
+    }
+  },
+  "readings": [
+    {
+      "id": "rd_dd400d7ad3154917",
+      "username": "dusi146",
+      "question": "hôm nay tui buồn",
+      "spreadId": "time",
+      "spreadName": "Dòng thời gian",
+      "vibe": "rot",
+      "cards": [
+        {
+          "id": "02",
+          "name": "The High Priestess",
+          "viName": "Nữ Tư Tế",
+          "slotTitle": "Quá Khứ",
+          "reversed": true
+        },
+        {
+          "id": "W02",
+          "name": "Two of Wands",
+          "viName": "Hai Gậy",
+          "slotTitle": "Hiện Tại",
+          "reversed": false
+        },
+        {
+          "id": "P14",
+          "name": "King of Pentacles",
+          "viName": "Vua Xu",
+          "slotTitle": "Tương Lai",
+          "reversed": false
+        }
+      ],
+      "readingResult": "Chào bạn, Rót đây. Hôm nay lòng bạn có chút trĩu nặng và buồn bã đúng không nè, mình cùng ngồi xuống thả lỏng một chút nhé.\n\nQuá Khứ: Nữ Tư Tế\nQuá khứ của bạn có sự xuất hiện của Nữ Tư Tế ngược, cho thấy có những cảm xúc hoặc suy nghĩ bạn đã dồn nén khá lâu mà chưa tìm được lối ra. Rót thấy rằng việc gạt bỏ trực giác bản thân hoặc cố chịu đựng có thể đã khiến bạn cạn kiệt năng lượng. Bạn hãy thử kiểm tra xem thời gian qua mình có đang ôm đồm quá nhiều nỗi niềm một mình không nhé.\n\nHiện Tại: Hai Gậy\nỞ hiện tại với lá Hai Gậy xuôi, bạn đang đứng trước một lằn ranh cần hoạch định lại hướng đi cho chính mình chứ không còn muốn đứng yên nữa. Rót nhận ra bạn bắt đầu nhìn xa hơn, tính toán cho những bước đi tiếp theo để làm chủ hoàn cảnh hiện tại. Mình cứ từ tốn vạch ra từng việc nhỏ cần làm nhé, không việc gì phải vội vàng áp lực đâu.\n\nTương Lai: Vua Xu\nTương lai với sự hiện diện của Vua Xu xuôi mang đến một tín hiệu khá vững chãi về sự ổn định vật chất và tinh thần mà bạn đang hướng tới. Rót tin rằng những nỗ lực tự lập của bạn sẽ sớm gặt hái kết quả thực tế, tạo ra một chỗ dựa an toàn cho bản thân. Bạn hãy đối chiếu xem mình có đang xây dựng được một nền tảng công việc hoặc tài chính nào đó thật chắc tay hay không nhé.\n\nGóc nhìn chung\nNỗi buồn hiện tại của bạn xuất phát từ việc những dồn nén trong quá khứ đang va đập với nhu cầu tự lập và vươn ra thế giới ở hiện tại. Nữ Tư Tế ngược chỉ ra khoảng thời gian bạn tự cô lập cảm xúc, nay được tiếp nối bằng sự chuẩn bị bước đi rõ ràng của Hai Gậy để tìm lại sự kiểm soát. Điểm vướng lớn nhất là việc bạn phải tự mình gánh vác quá nhiều thay vì chia sẻ, nhưng hướng đi tương lai với Vua Xu lại hứa hẹn sự đền đáp xứng đáng khi bạn kiên trì với thực tế. Thuận lợi là bạn có năng lực tự lo liệu, còn điều kiện để đổi khác nằm ở việc bạn có dám buông bỏ bớt những lo âu vô định hay không. Dấu hiệu thực tế để đối chiếu là khi các kế hoạch công việc hoặc tài chính nhỏ của bạn bắt đầu có tiến triển suôn sẻ.\n\nPhán đoán của Rót\nRót đoán rằng bạn sẽ nhận được một phản hồi tích cực liên quan đến công việc hoặc một khoản tài chính nhỏ trong vài ngày tới. Lá Vua Xu và Hai Gậy kết hợp lại gợi lên sự xuất hiện của một cơ hội hợp tác hoặc một kết quả rõ ràng sau quá trình bạn tự nỗ lực sắp xếp lại mọi thứ. Bạn có thể quan sát nội dung tin nhắn công việc hoặc kết quả của một thủ tục đang chờ xử lý để kiểm chứng điều này.\n\nĐây chỉ là dự đoán dựa trên năng lượng của bạn với trải bài này.",
+      "followupHistory": [],
+      "chatRemaining": 0,
+      "pinned": false,
+      "createdAt": "2026-12-03T06:56:01.075Z",
+      "updatedAt": "2026-12-03T06:56:01.075Z"
+    },
+    {
+      "id": "rd_d1885754f4a9bfdf",
+      "username": "pdt146",
+      "question": "hihi",
+      "spreadId": "time",
+      "spreadName": "Dòng thời gian",
+      "vibe": "bot",
+      "cards": [
+        {
+          "id": "S10",
+          "name": "Ten of Swords",
+          "viName": "Mười Kiếm",
+          "slotTitle": "Quá Khứ",
+          "reversed": true
+        },
+        {
+          "id": "14",
+          "name": "Temperance",
+          "viName": "Tiết Độ",
+          "slotTitle": "Hiện Tại",
+          "reversed": true
+        },
+        {
+          "id": "16",
+          "name": "The Tower",
+          "viName": "Tháp Đổ",
+          "slotTitle": "Tương Lai",
+          "reversed": true
+        }
+      ],
+      "readingResult": "Chào bạn, Bót đây. Bạn vừa gửi một nụ cười hihi thật dễ thương nhưng chưa đặt câu hỏi cụ thể nào, vậy mình cùng nhau nhìn lại những dòng năng lượng bạn đang mang theo lúc này nhé.\n\nQuá Khứ: Mười Kiếm\nKhi nhìn về quá khứ qua lá Mười Kiếm ngược, Bót thấy bạn vừa trải qua một giai đoạn thực sự kiệt sức nhưng nay đã bắt đầu hồi phục. Lá bài này gợi ý rằng những tổn thương cũ đang dần khép lại và bóng tối lùi dần phía sau để nhường chỗ cho ánh sáng. Nếu bạn từng vấp ngã hay chịu đựng một áp lực lớn, đó là lúc bạn đang tự gượng dậy để tìm lại sức sống. Bót muốn cùng bạn đối chiếu lại xem bản thân đã thực sự buông bỏ được gánh nặng đó chưa hay vẫn còn vương vấn chút mệt mỏi.\n\nHiện Tại: Tiết Độ\nĐến với hiện tại qua lá Tiết Độ ngược, nhịp sống của bạn có vẻ đang chao đảo vì sự mất cân đối và thiếu kiên nhẫn. Bót nhận thấy bạn dễ rơi vào trạng thái cực đoan, muốn mọi thứ phải diễn ra thật nhanh theo ý mình thay vì uyển chuyển điều chỉnh. Sự nôn nóng này có thể đang tạo ra thêm áp lực trong các mối quan hệ xung quanh hoặc chính trong công việc hằng ngày của bạn. Bạn hãy thử chậm lại một nhịp, tự hỏi xem điều gì đang làm mình mất đi sự bình tĩnh vốn có để cùng Bót gỡ rối nhé.\n\nTương Lai: Tháp Đổ\nHướng về tương lai với lá Tháp Đổ ngược, Bót thấy một xu hướng cố gắng né tránh những biến động lớn hoặc kìm nén một cuộc khủng hoảng ngầm. Sự trì hoãn này có thể khiến nỗi đau hoặc sự bất an cứ âm ỉ kéo dài bên trong mà chưa được giải quyết dứt điểm. Nếu có một vấn đề cũ chưa thực sự được đối mặt thẳng thắn, nó có nguy cơ quay lại đòi hỏi sự chú ý của bạn. Bót nhắc bạn hãy chuẩn bị tinh thần đón nhận sự thật thay vì tìm cách che giấu những rạn nứt đang có.\n\nGóc nhìn chung\nNhìn tổng thể qua dòng thời gian này, bạn đang ở trong giai đoạn chuyển giao từ sự hồi phục sau tổn thương sang việc đối mặt với những mất cân đối hiện tại. Từ quá khứ đã vượt qua một cú ngã nặng, bạn bước vào hiện tại với tâm lý nóng vội và dễ mất kiên nhẫn, dẫn đến xu hướng né tránh những thay đổi tất yếu ở tương lai. Sự căng kéo nằm ở chỗ bạn muốn mọi thứ êm đềm nhưng lại dùng cách giải quyết vội vàng, khiến các vấn đề chưa được xử lý triệt để. Thuận lợi là bạn đã có sẵn nền tảng vượt khó, nhưng điểm vướng là sự thiếu kiên định trong cách cân bằng cảm xúc. Dấu hiệu thực tế để bạn đối chiếu là cảm giác mệt mỏi xuất hiện khi phải giao tiếp hoặc giải quyết các vấn đề dở dang trong ngày.\n\nPhán đoán của Bót\nBót đoán rằng sẽ có một cuộc trò chuyện thẳng thắn bất ngờ diễn ra giữa bạn và một người quen nhằm giải quyết những bất ổn chưa có hồi kết. Lá Tiết Độ ngược cùng Tháp Đổ ngược cho thấy năng lượng nóng vội gặp phải sự dồn nén lâu ngày sẽ bộc phát qua lời nói hoặc một thông điệp cụ thể được gửi đến. Bạn có thể quan sát phản ứng bất ngờ hoặc một tin nhắn dài giải thích từ đối phương để kiểm chứng.\n\nĐây chỉ là dự đoán dựa trên năng lượng của bạn với trải bài này.",
+      "followupHistory": [],
+      "chatRemaining": 3,
+      "pinned": false,
+      "createdAt": "2026-12-03T06:20:35.260Z",
+      "updatedAt": "2026-12-03T06:21:07.830Z"
+    }
+  ],
+  "spinLogs": [
+    {
+      "username": "dusi146",
+      "slotId": "break_even",
+      "usedFreeSpin": true,
+      "rewardTokens": 5,
+      "balanceAfter": 5,
+      "at": "2026-12-03T06:35:00.296Z"
+    },
+    {
+      "username": "pdt146",
+      "slotId": "break_even",
+      "rewardTokens": 5,
+      "balanceAfter": 18,
+      "at": "2026-12-03T06:21:32.343Z"
+    },
+    {
+      "username": "pdt146",
+      "slotId": "break_even",
+      "rewardTokens": 5,
+      "balanceAfter": 18,
+      "at": "2026-12-03T06:21:27.603Z"
+    },
+    {
+      "username": "pdt146",
+      "slotId": "break_even",
+      "rewardTokens": 5,
+      "balanceAfter": 18,
+      "at": "2026-12-03T06:21:22.735Z"
+    },
+    {
+      "username": "pdt146",
+      "slotId": "three",
+      "rewardTokens": 3,
+      "balanceAfter": 28,
+      "at": "2026-12-03T06:19:45.279Z"
+    },
+    {
+      "username": "pdt146",
+      "slotId": "ten",
+      "rewardTokens": 10,
+      "balanceAfter": 30,
+      "at": "2026-12-03T06:19:40.197Z"
+    },
+    {
+      "username": "pdt146",
+      "slotId": "break_even",
+      "rewardTokens": 5,
+      "balanceAfter": 25,
+      "at": "2026-12-03T06:19:35.432Z"
+    },
+    {
+      "username": "pdt146",
+      "slotId": "break_even",
+      "rewardTokens": 5,
+      "balanceAfter": 25,
+      "at": "2026-12-03T06:19:30.739Z"
+    },
+    {
+      "username": "pdt146",
+      "slotId": "break_even",
+      "rewardTokens": 5,
+      "balanceAfter": 25,
+      "at": "2026-12-03T06:19:25.831Z"
+    }
+  ],
+  "socialPosts": [
+    {
+      "id": "post_5b73e66a258cb24e",
+      "readingId": "rd_dd400d7ad3154917",
+      "authorUsername": "dusi146",
+      "authorName": "dusi",
+      "title": "cung oke day chu hahaha",
+      "question": "hôm nay tui buồn",
+      "spreadName": "Dòng thời gian",
+      "vibe": "rot",
+      "shareMode": "prediction",
+      "cards": [
+        {
+          "id": "02",
+          "name": "The High Priestess",
+          "viName": "Nữ Tư Tế",
+          "slotTitle": "Quá Khứ",
+          "reversed": true
+        },
+        {
+          "id": "W02",
+          "name": "Two of Wands",
+          "viName": "Hai Gậy",
+          "slotTitle": "Hiện Tại",
+          "reversed": false
+        },
+        {
+          "id": "P14",
+          "name": "King of Pentacles",
+          "viName": "Vua Xu",
+          "slotTitle": "Tương Lai",
+          "reversed": false
+        }
+      ],
+      "readingResult": "",
+      "predictionText": "Rót đoán rằng bạn sẽ nhận được một phản hồi tích cực liên quan đến công việc hoặc một khoản tài chính nhỏ trong vài ngày tới. Lá Vua Xu và Hai Gậy kết hợp lại gợi lên sự xuất hiện của một cơ hội hợp tác hoặc một kết quả rõ ràng sau quá trình bạn tự nỗ lực sắp xếp lại mọi thứ. Bạn có thể quan sát nội dung tin nhắn công việc hoặc kết quả của một thủ tục đang chờ xử lý để kiểm chứng điều này.",
+      "likes": [
+        "dusi146"
+      ],
+      "comments": [
+        {
+          "id": "cmt_3241a876d167",
+          "authorUsername": "dusi146",
+          "authorName": "dusi",
+          "text": "alooo",
+          "createdAt": "2026-12-03T07:01:20.309Z"
+        }
+      ],
+      "createdAt": "2026-12-03T06:57:00.657Z"
+    },
+    {
+      "id": "post_2c1db3497cbea92a",
+      "readingId": "rd_d1885754f4a9bfdf",
+      "authorUsername": "pdt146",
+      "authorName": "duvansi",
+      "question": "hihi",
+      "spreadName": "Dòng thời gian",
+      "vibe": "bot",
+      "cards": [
+        {
+          "id": "S10",
+          "name": "Ten of Swords",
+          "viName": "Mười Kiếm",
+          "slotTitle": "Quá Khứ",
+          "reversed": true
+        },
+        {
+          "id": "14",
+          "name": "Temperance",
+          "viName": "Tiết Độ",
+          "slotTitle": "Hiện Tại",
+          "reversed": true
+        },
+        {
+          "id": "16",
+          "name": "The Tower",
+          "viName": "Tháp Đổ",
+          "slotTitle": "Tương Lai",
+          "reversed": true
+        }
+      ],
+      "readingResult": "Chào bạn, Bót đây. Bạn vừa gửi một nụ cười hihi thật dễ thương nhưng chưa đặt câu hỏi cụ thể nào, vậy mình cùng nhau nhìn lại những dòng năng lượng bạn đang mang theo lúc này nhé.\n\nQuá Khứ: Mười Kiếm\nKhi nhìn về quá khứ qua lá Mười Kiếm ngược, Bót thấy bạn vừa trải qua một giai đoạn thực sự kiệt sức nhưng nay đã bắt đầu hồi phục. Lá bài này gợi ý rằng những tổn thương cũ đang dần khép lại và bóng tối lùi dần phía sau để nhường chỗ cho ánh sáng. Nếu bạn từng vấp ngã hay chịu đựng một áp lực lớn, đó là lúc bạn đang tự gượng dậy để tìm lại sức sống. Bót muốn cùng bạn đối chiếu lại xem bản thân đã thực sự buông bỏ được gánh nặng đó chưa hay vẫn còn vương vấn chút mệt mỏi.\n\nHiện Tại: Tiết Độ\nĐến với hiện tại qua lá Tiết Độ ngược, nhịp sống của bạn có vẻ đang chao đảo vì sự mất cân đối và thiếu kiên nhẫn. Bót nhận thấy bạn dễ rơi vào trạng thái cực đoan, muốn mọi thứ phải diễn ra thật nhanh theo ý mình thay vì uyển chuyển điều chỉnh. Sự nôn nóng này có thể đang tạo ra thêm áp lực trong các mối quan hệ xung quanh hoặc chính trong công việc hằng ngày của bạn. Bạn hãy thử chậm lại một nhịp, tự hỏi xem điều gì đang làm mình mất đi sự bình tĩnh vốn có để cùng Bót gỡ rối nhé.\n\nTương Lai: Tháp Đổ\nHướng về tương lai với lá Tháp Đổ ngược, Bót thấy một xu hướng cố gắng né tránh những biến động lớn hoặc kìm nén một cuộc khủng hoảng ngầm. Sự trì hoãn này có thể khiến nỗi đau hoặc sự bất an cứ âm ỉ kéo dài bên trong mà chưa được giải quyết dứt điểm. Nếu có một vấn đề cũ chưa thực sự được đối mặt thẳng thắn, nó có nguy cơ quay lại đòi hỏi sự chú ý của bạn. Bót nhắc bạn hãy chuẩn bị tinh thần đón nhận sự thật thay vì tìm cách che giấu những rạn nứt đang có.\n\nGóc nhìn chung\nNhìn tổng thể qua dòng thời gian này, bạn đang ở trong giai đoạn chuyển giao từ sự hồi phục sau tổn thương sang việc đối mặt với những mất cân đối hiện tại. Từ quá khứ đã vượt qua một cú ngã nặng, bạn bước vào hiện tại với tâm lý nóng vội và dễ mất kiên nhẫn, dẫn đến xu hướng né tránh những thay đổi tất yếu ở tương lai. Sự căng kéo nằm ở chỗ bạn muốn mọi thứ êm đềm nhưng lại dùng cách giải quyết vội vàng, khiến các vấn đề chưa được xử lý triệt để. Thuận lợi là bạn đã có sẵn nền tảng vượt khó, nhưng điểm vướng là sự thiếu kiên định trong cách cân bằng cảm xúc. Dấu hiệu thực tế để bạn đối chiếu là cảm giác mệt mỏi xuất hiện khi phải giao tiếp hoặc giải quyết các vấn đề dở dang trong ngày.\n\nPhán đoán của Bót\nBót đoán rằng sẽ có một cuộc trò chuyện thẳng thắn bất ngờ diễn ra giữa bạn và một người quen nhằm giải quyết những bất ổn chưa có hồi kết. Lá Tiết Độ ngược cùng Tháp Đổ ngược cho thấy năng lượng nóng vội gặp phải sự dồn nén lâu ngày sẽ bộc phát qua lời nói hoặc một thông điệp cụ thể được gửi đến. Bạn có thể quan sát phản ứng bất ngờ hoặc một tin nhắn dài giải thích từ đối phương để kiểm chứng.\n\nĐây chỉ là dự đoán dựa trên năng lượng của bạn với trải bài này.",
+      "likes": [
+        "pdt146",
+        "dusi146"
+      ],
+      "comments": [
+        {
+          "id": "cmt_5c8a15993a82",
+          "authorUsername": "pdt146",
+          "authorName": "duvansi",
+          "text": "haha",
+          "createdAt": "2026-12-03T06:34:18.600Z"
+        },
+        {
+          "id": "cmt_32224213a735",
+          "authorUsername": "dusi146",
+          "authorName": "dusi",
+          "text": "như cc",
+          "createdAt": "2026-12-03T06:34:34.236Z"
+        }
+      ],
+      "createdAt": "2026-12-03T06:32:59.894Z"
+    }
+  ],
+  "adminSessions": {},
+  "broadcasts": []
+}

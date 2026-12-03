@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị · Ta Văn Rót</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <main id="login-view" class="login-wrap">
+    <div class="card login-card">
+      <span class="eyebrow">TA VĂN RÓT · ADMIN</span>
+      <h1>Đăng nhập quản trị</h1>
+      <p class="muted">Quản lý thành viên, Token, VIP/VUA, Giftcode, MXH và thông báo hệ thống.</p>
+      <form id="admin-login-form" class="stack">
+        <input id="admin-password" type="password" placeholder="Nhập mật khẩu Admin…" autocomplete="current-password" required />
+        <p id="admin-login-error" class="error" role="alert"></p>
+        <button type="submit" class="btn gold">Đăng nhập</button>
+      </form>
+      <a href="/" class="back-link">← Quay lại trang trải bài</a>
+    </div>
+  </main>
+
+  <div id="app-view" class="app-shell" hidden>
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">HỆ THỐNG QUẢN TRỊ</span>
+        <h1>Ta Văn Rót Admin</h1>
+      </div>
+      <div class="topbar-actions">
+        <a href="/" class="btn outline">Xem Web</a>
+        <button type="button" id="admin-refresh-btn" class="btn outline">Làm mới</button>
+        <button type="button" id="admin-logout-btn" class="btn danger">Đăng xuất</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="members">Tài khoản</button>
+      <button type="button" class="tab" data-tab="codes">Giftcode</button>
+      <button type="button" class="tab" data-tab="notify">Thông báo</button>
+      <button type="button" class="tab" data-tab="social">MXH Rót</button>
+      <button type="button" class="tab" data-tab="orders">Đơn PayOS &amp; Quay</button>
+    </nav>
+
+    <section id="tab-members" class="tab-panel">
+      <div class="panel-head">
+        <input id="member-search" placeholder="Tìm theo username hoặc tên hiển thị…" />
+      </div>
+      <div id="members-list" class="list-grid"></div>
+    </section>
+
+    <section id="tab-codes" class="tab-panel" hidden>
+      <form id="code-create-form" class="card form-grid">
+        <input id="code-name" placeholder="Mã Code (vd: ROT2026)" required />
+        <input id="code-tokens" type="number" min="1" placeholder="Số Token" required />
+        <input id="code-max" type="number" min="0" value="0" placeholder="Giới hạn lượt (0 = vô hạn)" />
+        <input id="code-note" placeholder="Ghi chú (tùy chọn)" />
+        <button type="submit" class="btn gold">Tạo Giftcode</button>
+      </form>
+      <div id="codes-list" class="list-grid"></div>
+    </section>
+
+    <section id="tab-notify" class="tab-panel" hidden>
+      <form id="notify-form" class="card stack">
+        <div class="row-2">
+          <input id="notify-title" placeholder="Tiêu đề thông báo…" required />
+          <input id="notify-user" placeholder="Gửi riêng @username (để trống = gửi tất cả)" />
+        </div>
+        <textarea id="notify-text" rows="3" placeholder="Nội dung thông báo…" required></textarea>
+        <button type="submit" class="btn gold">Gửi thông báo ngay</button>
+      </form>
+      <div id="broadcasts-list" class="list-grid"></div>
+    </section>
+
+    <section id="tab-social" class="tab-panel" hidden>
+      <div id="admin-social-list" class="list-grid"></div>
+    </section>
+
+    <section id="tab-orders" class="tab-panel" hidden>
+      <h2>Đơn nạp PayOS gần đây</h2>
+      <div id="orders-list" class="list-grid"></div>
+      <h2 style="margin-top:24px">Nhật ký Vòng quay</h2>
+      <div id="spins-list" class="list-grid"></div>
+    </section>
+  </div>
+
+  <div id="admin-toast" class="toast" role="status"></div>
+  <script src="/js/sheets-config.js" defer></script>
+  <script src="/admin/admin.js" defer></script>
+</body>
+</html>
