@@ -104,6 +104,28 @@
     window.dispatchEvent(new CustomEvent('tarot:notice', { detail: text }));
   }
 
+  async function withBtnLoading(btn, loadingText, fn) {
+    if (btn && btn.dataset.busy === '1') return;
+    const prevText = btn ? btn.textContent : '';
+    const wasDisabled = btn ? btn.disabled : false;
+    if (btn) {
+      btn.dataset.busy = '1';
+      btn.disabled = true;
+      btn.classList.add('is-loading');
+      if (loadingText) btn.textContent = loadingText;
+    }
+    try {
+      return await fn();
+    } finally {
+      if (btn) {
+        delete btn.dataset.busy;
+        btn.disabled = wasDisabled;
+        btn.classList.remove('is-loading');
+        if (loadingText) btn.textContent = prevText;
+      }
+    }
+  }
+
   function formatVnd(amount) {
     return new Intl.NumberFormat('vi-VN').format(amount) + ' đ';
   }
@@ -806,6 +828,7 @@
         const text = cmtInput.value.trim();
         if (!text) return;
         cmtBtn.disabled = true;
+        cmtBtn.classList.add('is-loading');
         try {
           const res = await apiRequest('/api/social/comment', { method: 'POST', body: { postId: post.id, text } });
           socialPosts = res.posts || socialPosts;
@@ -816,6 +839,7 @@
           notice(err.message);
         } finally {
           cmtBtn.disabled = false;
+          cmtBtn.classList.remove('is-loading');
         }
       });
 
@@ -994,7 +1018,7 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
-  async function createOrder(specialPackageId = null) {
+  async function createOrder(specialPackageId = null, triggerBtn = null) {
     if (createPending) return;
     const isMember = hubState.mode === 'member';
     let payload;
@@ -1009,35 +1033,39 @@
       payload = { amount, packageId: isMember ? 'custom' : 'quick5', previewDemo: preview };
     }
 
-    const btn = $('payos-create-btn');
+    const btn = triggerBtn || (isMember ? $('payos-create-btn') : $('payos-guest-create-btn'));
     createPending = true;
-    if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo mã VietQR PayOS…'; }
-    try {
-      const data = await apiRequest('/api/payos/create', { method: 'POST', body: payload });
-      activeOrder = {
-        orderCode: data.orderCode,
-        pkgLabel: data.pkgLabel || `${data.tokens} Token`,
-        amount: data.amount,
-        tokens: data.tokens || 0,
-        bonusSpins: data.bonusSpins || 0,
-        grantTier: data.grantTier || null,
-        addInfo: data.description || data.orderCode,
-        accountName: data.accountName || (data.isDemo ? 'XEM THỬ' : '—'),
-        bankName: data.bankName || (data.isDemo ? 'Mô phỏng' : 'Ngân hàng liên kết'),
-        accountNumber: data.accountNumber || '—',
-        qrImageUrl: data.isDemo ? buildDemoPlaceholderSvg('Dùng nút xác nhận bên dưới') : data.qrImageUrl,
-        checkoutUrl: data.checkoutUrl || '',
-        expiresAt: Date.now() + 10 * 60 * 1000,
-        isDemo: Boolean(data.isDemo)
-      };
-      showQrStep(activeOrder);
-    } catch (error) {
-      if (error.code === 'AUTH_REQUIRED') showAuthBox('register');
-      notice(error.message || 'Chưa tạo được mã PayOS.');
-    } finally {
-      createPending = false;
-      if (btn) { btn.disabled = false; btn.textContent = 'Tạo mã VietQR thanh toán →'; }
-    }
+    await withBtnLoading(btn, 'Đang tạo mã VietQR…', async () => {
+      try {
+        const data = await apiRequest('/api/payos/create', { method: 'POST', body: payload });
+        const rawQrText = String(data.qrCode || '').trim();
+        const primaryQrUrl = data.qrImageUrl || (rawQrText ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(rawQrText)}` : '');
+        const fallbackQrUrl = rawQrText ? `https://quickchart.io/qr?size=240&margin=2&text=${encodeURIComponent(rawQrText)}` : '';
+        activeOrder = {
+          orderCode: data.orderCode,
+          pkgLabel: data.pkgLabel || `${data.tokens} Token`,
+          amount: data.amount,
+          tokens: data.tokens || 0,
+          bonusSpins: data.bonusSpins || 0,
+          grantTier: data.grantTier || null,
+          addInfo: data.description || data.orderCode,
+          accountName: data.accountName || (data.isDemo ? 'XEM THỬ' : '—'),
+          bankName: data.bankName || (data.isDemo ? 'Mô phỏng' : 'Ngân hàng liên kết'),
+          accountNumber: data.accountNumber || '—',
+          qrImageUrl: data.isDemo ? buildDemoPlaceholderSvg('Dùng nút xác nhận bên dưới') : primaryQrUrl,
+          fallbackQrUrl: data.isDemo ? '' : fallbackQrUrl,
+          checkoutUrl: data.checkoutUrl || '',
+          expiresAt: Date.now() + 10 * 60 * 1000,
+          isDemo: Boolean(data.isDemo)
+        };
+        showQrStep(activeOrder);
+      } catch (error) {
+        if (error.code === 'AUTH_REQUIRED') showAuthBox('register');
+        notice(error.message || 'Chưa tạo được mã PayOS.');
+      } finally {
+        createPending = false;
+      }
+    });
   }
 
   function showQrStep(order) {
@@ -1046,8 +1074,21 @@
     $('payos-step-qr').hidden = false;
 
     const qrImg = $('payos-qr-img');
-    qrImg.onerror = () => { qrImg.onerror = null; qrImg.src = buildDemoPlaceholderSvg('Mở trang PayOS bên dưới'); };
-    qrImg.src = order.qrImageUrl;
+    const qrBox = qrImg?.closest('.payos-qr-box');
+    if (qrBox) qrBox.classList.add('is-loading');
+    let triedFallback = false;
+    qrImg.onload = () => { if (qrBox) qrBox.classList.remove('is-loading'); };
+    qrImg.onerror = () => {
+      if (!triedFallback && order.fallbackQrUrl) {
+        triedFallback = true;
+        qrImg.src = order.fallbackQrUrl;
+        return;
+      }
+      qrImg.onerror = null;
+      if (qrBox) qrBox.classList.remove('is-loading');
+      qrImg.src = buildDemoPlaceholderSvg('Mở trang PayOS bên dưới');
+    };
+    qrImg.src = order.qrImageUrl || buildDemoPlaceholderSvg('Mở trang PayOS bên dưới');
 
     $('payos-order-pkg').textContent = order.pkgLabel;
     $('payos-order-owner').textContent = order.accountName;
@@ -1100,7 +1141,7 @@
     if (checkPending || !activeOrder || activeOrder.orderCode !== orderCode) return;
     checkPending = true;
     const btn = $('payos-check-now');
-    if (manual && btn) { btn.disabled = true; btn.textContent = 'Đang kiểm tra trên PayOS…'; }
+    if (manual && btn) { btn.disabled = true; btn.classList.add('is-loading'); btn.textContent = 'Đang kiểm tra trên PayOS…'; }
     try {
       const data = await apiRequest(`/api/payos/status?orderCode=${encodeURIComponent(orderCode)}`);
       if (data.status === 'PAID') {
@@ -1117,7 +1158,7 @@
       if (manual) notice(e.message || 'Chưa kiểm tra được lúc này.');
     } finally {
       checkPending = false;
-      if (manual && btn) { btn.disabled = false; btn.textContent = 'Tôi đã chuyển khoản — Kiểm tra ngay'; }
+      if (manual && btn) { btn.disabled = false; btn.classList.remove('is-loading'); btn.textContent = 'Tôi đã chuyển khoản — Kiểm tra ngay'; }
     }
   }
 
@@ -1200,7 +1241,7 @@
     spinning = true;
     const btn = $('spin-go-btn');
     const resultEl = $('spin-result-text');
-    if (btn) btn.disabled = true;
+    if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
     if (resultEl) resultEl.textContent = 'Đang quay vòng quay vận may…';
 
     try {
@@ -1233,7 +1274,7 @@
       notice(error.message);
     } finally {
       spinning = false;
-      if (btn) btn.disabled = false;
+      if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); }
     }
   }
 
@@ -1453,37 +1494,43 @@
       const password = $('auth-password').value;
       const displayName = $('auth-displayname').value.trim();
       const errEl = $('auth-error');
+      const submitBtn = $('auth-submit-btn');
       if (errEl) errEl.textContent = '';
-      try {
-        const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
-        const data = await apiRequest(endpoint, { method: 'POST', body: { username, password, displayName } });
-        setSessionToken(data.sessionToken);
-        applyServerState(data);
-        switchTab('wallet');
-        $('hub-auth-form').reset();
-        resetOrderView(false);
-        if (data.welcomeSpinGranted) {
-          notice(`Chào ${hubState.displayName}! Bạn nhận được +1 lượt Vòng quay may mắn miễn phí.`);
-        } else {
-          notice(`Chào mừng ${hubState.displayName} quay lại!`);
+      const loadLabel = authMode === 'register' ? 'Đang tạo tài khoản…' : 'Đang đăng nhập…';
+      await withBtnLoading(submitBtn, loadLabel, async () => {
+        try {
+          const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+          const data = await apiRequest(endpoint, { method: 'POST', body: { username, password, displayName } });
+          setSessionToken(data.sessionToken);
+          applyServerState(data);
+          switchTab('wallet');
+          $('hub-auth-form').reset();
+          resetOrderView(false);
+          if (data.welcomeSpinGranted) {
+            notice(`Chào ${hubState.displayName}! Bạn nhận được +1 lượt Vòng quay may mắn miễn phí.`);
+          } else {
+            notice(`Chào mừng ${hubState.displayName} quay lại!`);
+          }
+          if (pendingContinuation?.type === 'compose') {
+            const { draft, allowSourceSwitch } = pendingContinuation;
+            pendingContinuation = null;
+            await closeHub();
+            openComposeModal({ draft, allowSourceSwitch });
+          }
+        } catch (err) {
+          if (errEl) errEl.textContent = err.message;
         }
-        if (pendingContinuation?.type === 'compose') {
-          const { draft, allowSourceSwitch } = pendingContinuation;
-          pendingContinuation = null;
-          await closeHub();
-          openComposeModal({ draft, allowSourceSwitch });
-        }
-      } catch (err) {
-        if (errEl) errEl.textContent = err.message;
-      }
+      });
     });
 
-    $('hub-logout-btn')?.addEventListener('click', async () => {
-      await apiRequest('/api/auth/logout', { method: 'POST', body: {} }).catch(() => {});
-      setSessionToken('');
-      resetOrderView(false);
-      await syncFromServer();
-      notice('Đã đăng xuất về chế độ Xem nhanh.');
+    $('hub-logout-btn')?.addEventListener('click', async e => {
+      await withBtnLoading(e.currentTarget, 'Đang thoát…', async () => {
+        await apiRequest('/api/auth/logout', { method: 'POST', body: {} }).catch(() => {});
+        setSessionToken('');
+        resetOrderView(false);
+        await syncFromServer();
+        notice('Đã đăng xuất về chế độ Xem nhanh.');
+      });
     });
 
     $('payos-custom-amount')?.addEventListener('input', e => {
@@ -1498,8 +1545,8 @@
       });
     });
 
-    $('buy-vip-btn')?.addEventListener('click', () => createOrder('vip99'));
-    $('buy-king-btn')?.addEventListener('click', () => createOrder('king499'));
+    $('buy-vip-btn')?.addEventListener('click', e => createOrder('vip99', e.currentTarget));
+    $('buy-king-btn')?.addEventListener('click', e => createOrder('king499', e.currentTarget));
 
     document.querySelectorAll('[data-compose-source]').forEach(btn => {
       btn.addEventListener('click', () => setComposeSource(btn.dataset.composeSource));
@@ -1542,7 +1589,7 @@
         };
       }
 
-      if (btn) btn.disabled = true;
+      if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
       try {
         const res = await apiRequest('/api/social/share', { method: 'POST', body: payload });
         socialPosts = res.posts || [];
@@ -1555,11 +1602,12 @@
       } catch (err) {
         notice(err.message || 'Chưa đăng được bài.');
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); }
       }
     });
 
-    $('payos-create-btn')?.addEventListener('click', () => createOrder(null));
+    $('payos-create-btn')?.addEventListener('click', e => createOrder(null, e.currentTarget));
+    $('payos-guest-create-btn')?.addEventListener('click', e => createOrder(null, e.currentTarget));
     $('payos-back-btn')?.addEventListener('click', () => resetOrderView(true));
     $('payos-check-now')?.addEventListener('click', () => {
       if (activeOrder) checkOrderStatus(activeOrder.orderCode, true);
@@ -1611,18 +1659,22 @@
       e.preventDefault();
       const input = $('payos-redeem-input');
       const status = $('payos-code-status');
+      const btn = e.currentTarget.querySelector('button[type="submit"]');
       const code = (input?.value || '').trim().toUpperCase();
       if (!code) return;
-      try {
-        const data = await apiRequest('/api/member/redeem', { method: 'POST', body: { code } });
-        hubState.tokens = data.tokens;
-        renderAll();
-        if (status) status.textContent = data.message;
-        input.value = '';
-        notice(data.message);
-      } catch (err) {
-        if (status) status.textContent = err.message;
-      }
+      await withBtnLoading(btn, 'Đang kiểm tra…', async () => {
+        try {
+          const data = await apiRequest('/api/member/redeem', { method: 'POST', body: { code } });
+          hubState.tokens = data.tokens;
+          renderAll();
+          const msg = data.message || `Nhận +${data.tokensAdded || 0} Token thành công!`;
+          if (status) status.textContent = msg;
+          input.value = '';
+          notice(msg);
+        } catch (err) {
+          if (status) status.textContent = err.message;
+        }
+      });
     });
 
     $('spin-go-btn')?.addEventListener('click', spinWheel);

@@ -794,6 +794,22 @@ var HUB_MIN_TOPUP_VND = 2000;
 var HUB_MAX_TOPUP_VND = 50000000;
 var HUB_DAY_MS = 86400000;
 
+var HUB_BIN_BANKS = {
+  '970452': 'KienlongBank',
+  '970422': 'MB Bank',
+  '970416': 'ACB',
+  '970436': 'Vietcombank',
+  '970415': 'VietinBank',
+  '970418': 'BIDV',
+  '970407': 'Techcombank',
+  '970423': 'TPBank',
+  '970426': 'MSB',
+  '970432': 'VPBank',
+  '970403': 'Sacombank',
+  '970441': 'VIB',
+  '970448': 'OCB'
+};
+
 var HUB_SPECIAL_PACKAGES = {
   vip99: { id: 'vip99', name: 'Gói VIP 1 Tháng (+10 Vòng quay)', amount: 99000, tokens: 0, bonusSpins: 10, grantTier: 'vip', days: 30 },
   king499: { id: 'king499', name: 'Gói VUA 1 Tháng (+50 Vòng quay · +999 Token)', amount: 499000, tokens: 999, bonusSpins: 50, grantTier: 'king', days: 30 }
@@ -1033,8 +1049,50 @@ function hubCreditOrder_(db, order) {
   }
 }
 
+function hubFeedPayload_(db, actor) {
+  var seenIds = actor.member ? (actor.member.seenSocialIds || []) : (actor.guest.seenSocialIds || []);
+  var mapped = db.socialPosts.map(function (p) {
+    var authM = db.members[p.authorUsername];
+    var isRead = seenIds.indexOf(p.id) >= 0 || (actor.username && p.authorUsername === actor.username);
+    return {
+      id: p.id, title: p.title || '', question: p.question, spreadName: p.spreadName, vibe: p.vibe,
+      shareMode: p.shareMode || 'all', cards: p.cards || [], readingResult: p.readingResult || '', predictionText: p.predictionText || '',
+      authorUsername: p.authorUsername, authorName: p.authorName || (authM && authM.displayName) || p.authorUsername,
+      authorTier: authM ? hubMemberTier_(authM) : 'normal',
+      isMine: Boolean(actor.username && p.authorUsername === actor.username),
+      likesCount: Array.isArray(p.likes) ? p.likes.length : 0,
+      likedByMe: Boolean(actor.username && Array.isArray(p.likes) && p.likes.indexOf(actor.username) >= 0),
+      isRead: isRead,
+      comments: (p.comments || []).map(function (c) {
+        var cm = db.members[c.authorUsername];
+        return { id: c.id, authorUsername: c.authorUsername, authorName: c.authorName || c.authorUsername, authorTier: cm ? hubMemberTier_(cm) : 'normal', text: c.text, createdAt: c.createdAt };
+      }),
+      createdAt: p.createdAt
+    };
+  });
+  mapped.sort(function (a, b) {
+    if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
+    var sa = (a.likesCount * 2) + (a.comments.length * 3);
+    var sb = (b.likesCount * 2) + (b.comments.length * 3);
+    if (sa !== sb) return sb - sa;
+    return String(b.createdAt).localeCompare(String(a.createdAt));
+  });
+  return { status: 'success', posts: mapped.slice(0, 60), unreadCount: hubSocialUnread_(db, actor) };
+}
+
 function handleHubApi_(data) {
-  var action = String(data.action || '');
+  var rawAction = String(data.action || '');
+  var qPos = rawAction.indexOf('?');
+  var action = qPos >= 0 ? rawAction.slice(0, qPos) : rawAction;
+  if (qPos >= 0) {
+    rawAction.slice(qPos + 1).split('&').forEach(function (pair) {
+      if (!pair) return;
+      var eq = pair.indexOf('=');
+      var k = decodeURIComponent(eq >= 0 ? pair.slice(0, eq) : pair);
+      var v = decodeURIComponent(eq >= 0 ? pair.slice(eq + 1) : '');
+      if (data[k] === undefined) data[k] = v;
+    });
+  }
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(8000)) throw failure_('BUSY', 'Hệ thống đang bận, thử lại sau giây lát.', 3);
   try {
@@ -1217,10 +1275,10 @@ function handleHubApi_(data) {
       promo.usedCount = (promo.usedCount || 0) + 1;
       hubPushNotif_(actor.member, 'Nhận thưởng Giftcode ' + code, 'Bạn nhận được +' + promo.tokens + ' Token từ mã ' + code + '.', 'code');
       hubWriteDb_(db);
-      return { status: 'success', tokensAdded: promo.tokens, tokens: actor.member.tokens, note: promo.note };
+      return { status: 'success', tokensAdded: promo.tokens, tokens: actor.member.tokens, note: promo.note, message: 'Nhận +' + promo.tokens + ' Token thành công!' };
     }
 
-    if (action === '/api/member/readings/save') {
+    if (action === '/api/readings/save' || action === '/api/member/readings/save') {
       if (!actor.member) return { status: 'success', saved: false, readings: [] };
       var existing = db.readings.find(function (r) { return r.id === data.id && r.username === actor.username; });
       if (existing) {
@@ -1249,10 +1307,10 @@ function handleHubApi_(data) {
       var keepIds = mine.map(function (r) { return r.id; });
       db.readings = db.readings.filter(function (r) { return r.username !== actor.username || keepIds.indexOf(r.id) >= 0; });
       hubWriteDb_(db);
-      return { status: 'success', saved: true, readings: mine };
+      return { status: 'success', saved: true, id: data.id || (mine[0] && mine[0].id), readings: mine };
     }
 
-    if (action === '/api/member/readings/pin') {
+    if (action === '/api/readings/pin' || action === '/api/member/readings/pin') {
       if (!actor.member) return { status: 'error', code: 'AUTH_REQUIRED', message: 'Cần đăng nhập.' };
       var pinRec = db.readings.find(function (r) { return r.id === data.id && r.username === actor.username; });
       if (!pinRec) return { status: 'error', message: 'Không tìm thấy trải bài.' };
@@ -1263,7 +1321,7 @@ function handleHubApi_(data) {
       return { status: 'success', readings: mPin };
     }
 
-    if (action === '/api/member/readings/delete') {
+    if (action === '/api/readings/delete' || action === '/api/member/readings/delete') {
       if (!actor.member) return { status: 'error', code: 'AUTH_REQUIRED', message: 'Cần đăng nhập.' };
       db.readings = db.readings.filter(function (r) { return !(r.id === data.id && r.username === actor.username); });
       var mDel = hubSanitizeReadings_(db.readings.filter(function (r) { return r.username === actor.username; }));
@@ -1293,8 +1351,8 @@ function handleHubApi_(data) {
         pkgLabel = 'Nạp ' + tokens + ' Token' + (bonusSpins > 0 ? ' (+' + bonusSpins + ' quay)' : '');
       }
 
-      var orderCode = Number(String(now).slice(-6) + String(Math.floor(100 + Math.random() * 899)));
-      var desc = ('TVR ' + (actor.username || 'KHACH')).replace(/[^a-zA-Z0-9 ]/g, '').slice(0, 22);
+      var orderCode = Number(String(now).slice(-9));
+      var desc = 'ROT' + String(orderCode).slice(-5);
       var retUrl = 'https://tavanrot.online/?payos=success&orderCode=' + orderCode;
       var signStr = 'amount=' + amount + '&cancelUrl=' + retUrl + '&description=' + desc + '&orderCode=' + orderCode + '&returnUrl=' + retUrl;
       var signature = hubHmac256_(signStr, cfg.checksumKey);
@@ -1307,7 +1365,7 @@ function handleHubApi_(data) {
         muteHttpExceptions: true
       });
       var pJson = JSON.parse(resp.getContentText() || '{}');
-      if (resp.getResponseCode() !== 200 || pJson.code !== '00' || !pJson.data) {
+      if (resp.getResponseCode() !== 200 || pJson.code !== '00' || !pJson.data || !pJson.data.qrCode) {
         return { status: 'error', message: pJson.desc || 'PayOS từ chối tạo mã QR.' };
       }
       var pd = pJson.data;
@@ -1318,10 +1376,14 @@ function handleHubApi_(data) {
         days: days, amount: amount, status: pd.status || 'PENDING', credited: false, createdAt: new Date().toISOString()
       };
       hubWriteDb_(db);
+      var bin = String(pd.bin || '');
+      var bankName = HUB_BIN_BANKS[bin] || (bin ? 'Ngân hàng (' + bin + ')' : 'Ngân hàng liên kết');
+      var qrImageUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=' + encodeURIComponent(pd.qrCode);
       return {
         status: 'success', orderCode: String(orderCode), amount: amount, tokens: tokens, bonusSpins: bonusSpins,
-        pkgLabel: pkgLabel, qrCode: pd.qrCode, accountNumber: pd.accountNumber, accountName: pd.accountName,
-        bankName: pd.bin || '', description: pd.description || desc, checkoutUrl: pd.checkoutUrl || ''
+        grantTier: grantTier || null, pkgLabel: pkgLabel, qrCode: pd.qrCode, qrImageUrl: qrImageUrl,
+        accountNumber: pd.accountNumber, accountName: pd.accountName, bin: bin,
+        bankName: bankName, description: pd.description || desc, checkoutUrl: pd.checkoutUrl || ''
       };
     }
 
@@ -1344,8 +1406,15 @@ function handleHubApi_(data) {
           }
         }
       }
-      var curBal = actor.member ? (actor.member.tokens || 0) : (actor.guest ? actor.guest.tokens || 0 : 0);
-      return { status: 'success', orderStatus: ord.status, credited: !!ord.credited, tokens: curBal };
+      if (ord.credited || ord.status === 'PAID') {
+        var paidBase = actor.member ? hubMemberPayload_(db, actor.member) : hubGuestPayload_(db, actor.guest);
+        paidBase.status = 'PAID';
+        paidBase.addedTokens = ord.tokens || 0;
+        paidBase.addedBonusSpins = ord.bonusSpins || 0;
+        paidBase.grantTier = ord.grantTier || null;
+        return paidBase;
+      }
+      return { status: ord.status || 'PENDING', credited: false };
     }
 
     if (action === '/api/payos/cancel') {
@@ -1358,34 +1427,7 @@ function handleHubApi_(data) {
     }
 
     if (action === '/api/social/feed') {
-      var seenIds = actor.member ? (actor.member.seenSocialIds || []) : (actor.guest.seenSocialIds || []);
-      var mapped = db.socialPosts.map(function (p) {
-        var authM = db.members[p.authorUsername];
-        var isRead = seenIds.indexOf(p.id) >= 0 || (actor.username && p.authorUsername === actor.username);
-        return {
-          id: p.id, title: p.title || '', question: p.question, spreadName: p.spreadName, vibe: p.vibe,
-          shareMode: p.shareMode || 'all', cards: p.cards || [], readingResult: p.readingResult || '', predictionText: p.predictionText || '',
-          authorUsername: p.authorUsername, authorName: p.authorName || (authM && authM.displayName) || p.authorUsername,
-          authorTier: authM ? hubMemberTier_(authM) : 'normal',
-          isMine: Boolean(actor.username && p.authorUsername === actor.username),
-          likesCount: Array.isArray(p.likes) ? p.likes.length : 0,
-          likedByMe: Boolean(actor.username && Array.isArray(p.likes) && p.likes.indexOf(actor.username) >= 0),
-          isRead: isRead,
-          comments: (p.comments || []).map(function (c) {
-            var cm = db.members[c.authorUsername];
-            return { id: c.id, authorUsername: c.authorUsername, authorName: c.authorName || c.authorUsername, authorTier: cm ? hubMemberTier_(cm) : 'normal', text: c.text, createdAt: c.createdAt };
-          }),
-          createdAt: p.createdAt
-        };
-      });
-      mapped.sort(function (a, b) {
-        if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
-        var sa = (a.likesCount * 2) + (a.comments.length * 3);
-        var sb = (b.likesCount * 2) + (b.comments.length * 3);
-        if (sa !== sb) return sb - sa;
-        return String(b.createdAt).localeCompare(String(a.createdAt));
-      });
-      return { status: 'success', posts: mapped.slice(0, 60), unreadCount: hubSocialUnread_(db, actor) };
+      return hubFeedPayload_(db, actor);
     }
 
     if (action === '/api/social/mark-seen') {
@@ -1395,7 +1437,7 @@ function handleHubApi_(data) {
       for (var k = 0; k < ids.length; k++) if (targetSeen.seenSocialIds.indexOf(ids[k]) === -1) targetSeen.seenSocialIds.push(ids[k]);
       if (targetSeen.seenSocialIds.length > 200) targetSeen.seenSocialIds = targetSeen.seenSocialIds.slice(-200);
       hubWriteDb_(db);
-      return { status: 'success', unreadCount: hubSocialUnread_(db, actor) };
+      return hubFeedPayload_(db, actor);
     }
 
     if (action === '/api/social/share') {
@@ -1417,7 +1459,9 @@ function handleHubApi_(data) {
       db.socialPosts.unshift(np);
       if (db.socialPosts.length > 100) db.socialPosts = db.socialPosts.slice(0, 100);
       hubWriteDb_(db);
-      return { status: 'success', post: np };
+      var shRes = hubFeedPayload_(db, actor);
+      shRes.post = np;
+      return shRes;
     }
 
     if (action === '/api/social/edit') {
@@ -1427,14 +1471,14 @@ function handleHubApi_(data) {
       ep.title = String(data.title || '').trim().slice(0, 120);
       if (typeof data.readingResult === 'string' && ep.shareMode === 'free') ep.readingResult = data.readingResult.trim().slice(0, 8000);
       hubWriteDb_(db);
-      return { status: 'success' };
+      return hubFeedPayload_(db, actor);
     }
 
     if (action === '/api/social/unshare') {
       if (!actor.member) return { status: 'error', code: 'AUTH_REQUIRED', message: 'Cần đăng nhập.' };
       db.socialPosts = db.socialPosts.filter(function (p) { return !(p.id === data.postId && p.authorUsername === actor.username); });
       hubWriteDb_(db);
-      return { status: 'success' };
+      return hubFeedPayload_(db, actor);
     }
 
     if (action === '/api/social/like') {
@@ -1467,7 +1511,7 @@ function handleHubApi_(data) {
         hubPushNotif_(db.members[cp.authorUsername], 'Bình luận mới từ ' + (actor.member.displayName || actor.username), '"' + cText.slice(0, 80) + '"', 'comment');
       }
       hubWriteDb_(db);
-      return { status: 'success' };
+      return hubFeedPayload_(db, actor);
     }
 
     if (action === '/api/notifications') {

@@ -419,8 +419,15 @@ body[data-act="HOME"].return-arriving .welcome-panel{animation:none}
 .payos-redeem-form{display:flex;gap:8px;margin-top:8px}
 .payos-redeem-form input{flex:1;min-width:0}
 .payos-qr-wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(226,194,133,.2)}
-.payos-qr-box{display:grid;place-items:center;min-width:220px;min-height:220px;border-radius:12px;background:#fff;padding:8px}
-.payos-qr-wrap img{border-radius:8px;max-width:224px;height:auto;display:block}
+.payos-qr-box{position:relative;display:grid;place-items:center;min-width:220px;min-height:220px;border-radius:12px;background:#fff;padding:8px}
+.payos-qr-box.is-loading::after{content:'';position:absolute;width:28px;height:28px;border-radius:50%;border:2.5px solid rgba(23,19,38,.18);border-top-color:#171326;animation:btnSpin .7s linear infinite}
+.payos-qr-box.is-loading img{opacity:.15}
+.payos-qr-wrap img{border-radius:8px;max-width:224px;height:auto;display:block;transition:opacity .2s ease}
+@keyframes btnSpin{to{transform:rotate(360deg)}}
+@keyframes hubFadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.hub-panel:not([hidden]),#payos-step-qr:not([hidden]),#payos-step-done:not([hidden]){animation:hubFadeIn .22s ease-out}
+button.is-loading{position:relative;opacity:.85!important;cursor:wait!important;gap:9px!important}
+button.is-loading::before{content:'';width:14px;height:14px;flex-shrink:0;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:btnSpin .68s linear infinite}
 .payos-order-meta{flex:1;min-width:210px;display:grid;gap:8px;font-size:13px}
 .payos-order-meta>div{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed rgba(226,194,133,.15);padding-bottom:5px}
 .payos-order-meta span:first-child{opacity:.7}
