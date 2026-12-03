@@ -43,3 +43,58 @@ test('serve.cjs enforces post-AI billing, VIP/VUA tiers, notifications, social f
     assert.ok(serveSrc.includes(route), 'Missing route: ' + route);
   }
 });
+
+test('apps-script/Code.gs executes auth, spin, social share, and admin DB sync cleanly', () => {
+  const crypto = require('node:crypto');
+  const code = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'Code.gs'), 'utf8');
+  let storeVals = [];
+  const hubSheet = {
+    hideSheet() {},
+    clearContents() { storeVals = []; },
+    getLastRow() { return storeVals.length; },
+    getRange(r, c, nr) {
+      return {
+        getValues() { return storeVals.slice(r - 1, r - 1 + nr); },
+        setValues(v) { storeVals = v; }
+      };
+    }
+  };
+  const ctx = vm.createContext({
+    console,
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => k === 'TAROT_ADMIN_PASSWORD' ? 'admin123' : '' }) },
+    CacheService: { getScriptCache: () => ({ get: () => null, put() {}, remove() {} }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: t => ({ text: t, setMimeType() { return this; } }) },
+    Utilities: {
+      DigestAlgorithm: { SHA_256: 'sha256' },
+      Charset: { UTF_8: 'utf8' },
+      getUuid: () => crypto.randomUUID(),
+      computeDigest: (_, text) => [...crypto.createHash('sha256').update(String(text)).digest()],
+      computeHmacSha256Signature: (msg, sec) => [...crypto.createHmac('sha256', String(sec)).update(String(msg)).digest()],
+      formatDate: () => '03-12-2026'
+    },
+    SpreadsheetApp: { openById: () => ({ getSheetByName: n => n === '_TarotHubDB' && storeVals.length ? hubSheet : null, insertSheet: () => hubSheet }) },
+    UrlFetchApp: { fetch: () => { throw Error('No external fetch expected'); } }
+  });
+  vm.runInContext(code, ctx);
+  const call = payload => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(payload) } }).text);
+
+  const reg = call({ action: '/api/auth/register', username: 'test_rot', password: 'secret', displayName: 'Test Rot' });
+  assert.equal(reg.status, 'success');
+  assert.equal(reg.welcomeSpins, 1);
+
+  const login = call({ action: '/api/auth/login', username: 'test_rot', password: 'secret' });
+  assert.equal(login.status, 'success');
+  assert.equal(login.username, 'test_rot');
+
+  const spin = call({ action: '/api/member/spin', sessionToken: login.sessionToken });
+  assert.equal(spin.status, 'success');
+  assert.equal(spin.slot.tokens, 3);
+  assert.equal(spin.tokens, 3);
+
+  const adm = call({ action: '/api/admin/login', password: 'admin123' });
+  assert.equal(adm.status, 'success');
+  const imp = call({ action: '/api/admin/import-db', adminToken: adm.adminToken, db: { members: { extra: { username: 'extra', displayName: 'Extra', salt: 's', passwordHash: 'h', hashAlgo: 'sha256', tokens: 12 } } } });
+  assert.equal(imp.status, 'success');
+  assert.equal(imp.memberCount, 2);
+});

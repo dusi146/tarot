@@ -149,6 +149,10 @@ function hmacSha256(data, key) {
   return crypto.createHmac('sha256', key).update(data).digest('hex');
 }
 
+function hashSha256(password, salt) {
+  return crypto.createHash('sha256').update(String(salt) + ':' + String(password)).digest('hex');
+}
+
 function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 32).toString('hex');
 }
@@ -451,6 +455,7 @@ async function handleApi(req, res, pathname, urlObj) {
       displayName: displayName || username,
       salt,
       passwordHash: hashPassword(password, salt),
+      sha256Hash: hashSha256(password, salt),
       tokens: 0,
       welcomeSpins: 1,
       bonusSpins: 0,
@@ -480,8 +485,14 @@ async function handleApi(req, res, pathname, urlObj) {
     const username = normalizeUsername(body.username);
     const password = String(body.password || '');
     const member = db.members[username];
-    if (!member || hashPassword(password, member.salt) !== member.passwordHash) {
+    const okScrypt = member && member.hashAlgo !== 'sha256' && hashPassword(password, member.salt) === member.passwordHash;
+    const okSha = member && ((member.hashAlgo === 'sha256' && hashSha256(password, member.salt) === member.passwordHash) || (member.sha256Hash && hashSha256(password, member.salt) === member.sha256Hash));
+    if (!member || (!okScrypt && !okSha)) {
       return sendJson(res, 401, { status: 'error', message: 'Sai tên tài khoản hoặc mật khẩu.' });
+    }
+    if (!member.sha256Hash) {
+      member.sha256Hash = hashSha256(password, member.salt);
+      writeDb(db);
     }
     if (member.banned) {
       return sendJson(res, 403, { status: 'error', message: 'Tài khoản này đang bị tạm khóa bởi Admin.' });
@@ -1304,6 +1315,36 @@ async function handleApi(req, res, pathname, urlObj) {
       db.broadcasts = db.broadcasts.filter(b => b.id !== String(body.id || ''));
       writeDb(db);
       return sendJson(res, 200, { status: 'success' });
+    }
+
+    if (pathname === '/api/admin/export-db' && req.method === 'GET') {
+      return sendJson(res, 200, { status: 'success', db });
+    }
+
+    if (pathname === '/api/admin/import-db' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const imp = body.db;
+      if (!imp || typeof imp !== 'object') return sendJson(res, 400, { status: 'error', message: 'Dữ liệu DB JSON không hợp lệ.' });
+      if (imp.members) Object.assign(db.members, imp.members);
+      if (imp.sessions) Object.assign(db.sessions, imp.sessions);
+      if (imp.orders) Object.assign(db.orders, imp.orders);
+      if (imp.grants) Object.assign(db.grants, imp.grants);
+      if (imp.promoCodes) Object.assign(db.promoCodes, imp.promoCodes);
+      if (Array.isArray(imp.readings)) {
+        const seenR = new Set(db.readings.map(r => r.id));
+        for (const r of imp.readings) if (r?.id && !seenR.has(r.id)) db.readings.push(r);
+      }
+      if (Array.isArray(imp.socialPosts)) {
+        const seenP = new Set(db.socialPosts.map(p => p.id));
+        for (const p of imp.socialPosts) if (p?.id && !seenP.has(p.id)) db.socialPosts.push(p);
+      }
+      if (Array.isArray(imp.spinLogs) && !db.spinLogs.length) db.spinLogs = imp.spinLogs;
+      if (Array.isArray(imp.broadcasts)) {
+        const seenB = new Set(db.broadcasts.map(b => b.id));
+        for (const b of imp.broadcasts) if (b?.id && !seenB.has(b.id)) db.broadcasts.push(b);
+      }
+      writeDb(db);
+      return sendJson(res, 200, { status: 'success', memberCount: Object.keys(db.members).length, postCount: db.socialPosts.length });
     }
   }
 

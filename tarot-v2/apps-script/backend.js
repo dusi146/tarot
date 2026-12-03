@@ -79,6 +79,7 @@ function doPost(e) {
     var data = JSON.parse(raw);
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw failure_('INVALID_REQUEST', 'Dữ liệu không hợp lệ.');
     if (data.action === 'ai_reading' || data.action === 'ai_followup') return json_(ai_(data));
+    if (String(data.action || '').indexOf('/api/') === 0 && typeof handleHubApi_ === 'function') return json_(handleHubApi_(data));
     if (data.action && !['log_reading', 'update_feedback', 'update_followup'].includes(data.action)) throw failure_('INVALID_REQUEST', 'Thao tác không hợp lệ.');
     var lock = LockService.getScriptLock(); if (!lock.tryLock(3000)) throw failure_('BUSY', 'Sheet đang bận.', 5);
     try { return json_(saveSheet_(data)); } finally { lock.releaseLock(); }

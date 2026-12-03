@@ -200,7 +200,11 @@
         });
     const data = await res.json();
     if (!res.ok || data.status === 'error') {
-      const err = new Error(data.message || 'Có lỗi xảy ra.');
+      let msg = data.message || 'Có lỗi xảy ra.';
+      if (!isLocal && data.code === 'INVALID_REQUEST' && path.startsWith('/api/')) {
+        msg = 'Google Apps Script chưa cập nhật Code.gs mới cho tính năng tài khoản. Hãy dán apps-script/Code.gs và triển khai phiên bản mới.';
+      }
+      const err = new Error(msg);
       err.code = data.code;
       err.httpStatus = res.status;
       throw err;
@@ -278,6 +282,8 @@
     const isMember = hubState.mode === 'member';
     const tokenStr = `${hubState.tokens} Token`;
 
+    const topBarWrap = document.querySelector('.hub-top-bar');
+    if (topBarWrap) topBarWrap.setAttribute('data-mode', hubState.mode);
     const topBtn = $('hub-top-account');
     const topLabel = $('hub-top-label');
     if (topBtn) topBtn.dataset.mode = hubState.mode;
@@ -937,14 +943,17 @@
     if (tabName === 'spin') drawWheel();
   }
 
-  function openHub(tabName = 'wallet', openAuth = false) {
+  function openHub(tabName = 'wallet', openAuth = false, requestedAuthMode = 'register') {
     switchTab(tabName);
     if (openAuth && hubState.mode !== 'member') {
-      showAuthBox('register');
+      showAuthBox(requestedAuthMode === 'login' ? 'login' : 'register');
     } else if (!openAuth && $('hub-auth-box')) {
       $('hub-auth-box').hidden = true;
     }
     showAppDialog('payos-modal');
+    if (openAuth && hubState.mode !== 'member') {
+      setTimeout(() => $('auth-username')?.focus(), 160);
+    }
   }
 
   function closeHub() {
@@ -1390,6 +1399,9 @@
     document.querySelectorAll('[data-open-hub]').forEach(btn => {
       btn.addEventListener('click', () => openHub(btn.dataset.openHub || 'wallet', false));
     });
+    document.querySelectorAll('[data-open-auth]').forEach(btn => {
+      btn.addEventListener('click', () => openHub('wallet', true, btn.dataset.openAuth || 'login'));
+    });
     document.querySelectorAll('[data-open-social]').forEach(btn => {
       btn.addEventListener('click', openSocialModal);
     });
@@ -1429,6 +1441,7 @@
     });
 
     $('hub-show-auth-btn')?.addEventListener('click', () => showAuthBox('login'));
+    $('hub-show-reg-btn')?.addEventListener('click', () => showAuthBox('register'));
     $('hub-upgrade-auth-btn')?.addEventListener('click', () => showAuthBox('register'));
     $('auth-cancel-btn')?.addEventListener('click', () => { if ($('hub-auth-box')) $('hub-auth-box').hidden = true; });
     document.querySelectorAll('[data-auth-mode]').forEach(btn => {

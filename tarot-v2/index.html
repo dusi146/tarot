@@ -69,11 +69,13 @@
   <!-- Top Right Sanctuary Bar (Matches Reference) -->
   <div id="top-right-bar">
     <span class="sanctuary-tagline">Một khoảng lặng cho bạn</span>
-    <div class="hub-top-bar">
+    <div class="hub-top-bar" data-mode="guest">
       <button type="button" id="hub-top-account" class="hub-pill-btn" data-open-hub="wallet">
         <span class="hub-dot"></span>
         <span id="hub-top-label">Xem nhanh · 0 Token</span>
       </button>
+      <button type="button" id="top-login-btn" class="hub-mini-chip hub-auth-pill" data-open-auth="login" data-requires-auth>Đăng nhập</button>
+      <button type="button" id="top-register-btn" class="hub-mini-chip hub-auth-cta" data-open-auth="register" data-requires-auth>Đăng ký</button>
       <button type="button" id="top-social-btn" class="hub-mini-chip social-nav-btn" data-open-social title="MXH của Rót">
         <span>MXH Rót</span>
         <span id="social-unread-badge" class="social-badge" hidden>0</span>
@@ -239,6 +241,7 @@
           <span>Thông báo</span>
           <span id="notif-unread-badge-form" class="social-badge" hidden>0</span>
         </button>
+        <button type="button" id="quota-auth-btn" class="payos-auth-cta" data-open-auth="login" data-requires-auth>Đăng nhập / Đăng ký</button>
         <button type="button" id="payos-open-btn" class="payos-buy-btn">Ví &amp; Tài khoản ✦</button>
       </div>
     </div>
@@ -328,9 +331,12 @@
           <div class="hub-account-row">
             <div>
               <strong>Chế độ Xem nhanh</strong>
-              <p class="field-note">Nạp 5.000đ / câu hỏi.</p>
+              <p class="field-note">Đăng nhập để lưu trải bài, quay miễn phí và nạp từ 2.000đ.</p>
             </div>
-            <button type="button" id="hub-show-auth-btn" class="outline-button">Đăng nhập / Tạo TK</button>
+            <div class="hub-guest-cta-row">
+              <button type="button" id="hub-show-auth-btn" class="outline-button">Đăng nhập</button>
+              <button type="button" id="hub-show-reg-btn" class="gold-button hub-reg-sm">Đăng ký (+1 quay)</button>
+            </div>
           </div>
         </div>
         <div id="hub-member-banner" hidden>

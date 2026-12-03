@@ -27,7 +27,11 @@
       : { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: path, adminToken: token, ...(body || {}) }) });
     const data = await res.json();
     if (!res.ok || data.status === 'error') {
-      const err = new Error(data.message || 'Lỗi máy chủ');
+      let msg = data.message || 'Lỗi máy chủ';
+      if (!isLocal && data.code === 'INVALID_REQUEST' && path.startsWith('/api/')) {
+        msg = 'Google Apps Script chưa cập nhật Code.gs mới cho trang Admin. Hãy dán tarot-v2/apps-script/Code.gs và triển khai lại.';
+      }
+      const err = new Error(msg);
       err.code = data.code;
       throw err;
     }
@@ -268,6 +272,30 @@
       $('login-view').hidden = false;
     });
     $('admin-refresh-btn')?.addEventListener('click', loadOverview);
+    $('admin-export-btn')?.addEventListener('click', async () => {
+      try {
+        const res = await api('/api/admin/export-db');
+        const blob = new Blob([JSON.stringify(res.db, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tavanrot-db-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast('Đã tải xuống file backup DB');
+      } catch (err) { toast(err.message); }
+    });
+    $('admin-import-btn')?.addEventListener('click', () => $('admin-import-file')?.click());
+    $('admin-import-file')?.addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const res = await api('/api/admin/import-db', { method: 'POST', body: { db: parsed } });
+        toast(`Đã đồng bộ DB (${res.memberCount || 0} thành viên, ${res.postCount || 0} bài MXH)`);
+        await loadOverview();
+      } catch (err) { toast('Lỗi nạp DB: ' + err.message); }
+    });
     $('member-search')?.addEventListener('input', renderMembers);
 
     $('code-create-form')?.addEventListener('submit', async e => {
